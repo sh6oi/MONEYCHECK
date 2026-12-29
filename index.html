@@ -1,22 +1,3262 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>كاشف الدينار العراقي — فحص بصري للعملة</title>
-    <meta name="description" content="تطبيق عربي متكامل لفحص الأوراق النقدية العراقية عبر الكاميرا واكتشاف مؤشرات التزوير المحتملة بتقييم مخاطر شفاف ودليل مرجعي لكل الفئات." />
-    <meta property="og:title" content="كاشف الدينار العراقي — فحص بصري للعملة" />
-    <meta property="og:description" content="تطبيق عربي متكامل لفحص الأوراق النقدية العراقية عبر الكاميرا واكتشاف مؤشرات التزوير المحتملة بتقييم مخاطر شفاف ودليل مرجعي لكل الفئات." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#111111" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
-  </head>
-  <body class="bg-[#F8F8F6] text-[#111111] antialiased selection:bg-[#F5C400] selection:text-[#111111]">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>كاشف الدينار العراقي — فحص بصري للعملة</title>
+  <meta name="description" content="تطبيق عربي متكامل لفحص الأوراق النقدية العراقية عبر الكاميرا واكتشاف مؤشرات التزوير المحتملة بتقييم مخاطر شفاف ودليل مرجعي لكل الفئات." />
+  <meta property="og:title" content="كاشف الدينار العراقي — فحص بصري للعملة" />
+  <meta property="og:description" content="تطبيق عربي متكامل لفحص الأوراق النقدية العراقية عبر الكاميرا واكتشاف مؤشرات التزوير المحتملة بتقييم مخاطر شفاف ودليل مرجعي لكل الفئات." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#111111" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-display: "Cairo", "Segoe UI", "Tahoma", system-ui, sans-serif;
+      --font-sans: "Tajawal", "Segoe UI", "Tahoma", system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
+      --canvas: #F8F8F6;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --ink-muted: #52524E;
+      --rule: #E3E2DD;
+      --track: #EAE9E4;
+      --signal: #F5C400;
+      --signal-hover: #E0B200;
+      --signal-soft: #FEFCE8;
+      --signal-border: rgba(212, 167, 0, 0.5);
+      --danger: #DC2626;
+      --danger-dark: #7F1D1D;
+      --danger-soft: #FEF2F2;
+      --danger-border: rgba(220, 38, 38, 0.35);
+      --pass: #15803D;
+      --pass-soft: #F0FDF4;
+      --pass-border: rgba(21, 128, 61, 0.35);
+      --warn-text: #B45309;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: var(--font-display);
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    p { margin: 0; }
+    button, input, select { font-family: inherit; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .topbar-inner {
+      max-width: 1152px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-link {
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: 6px 2px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover { color: var(--ink); }
+    .nav-link.active {
+      color: var(--ink);
+      border-bottom-color: var(--signal);
+    }
+
+    .header-cta {
+      min-height: 38px;
+      padding: 6px 16px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: var(--signal);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .header-cta:hover { background: #2a2a2a; }
+
+    /* Main Layout */
+    .main-container {
+      width: 100%;
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 20px 16px 96px;
+      flex: 1;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-nav { display: flex; }
+      .topbar-inner { padding: 0 24px; }
+      .main-container { padding: 28px 24px 48px; }
+      .mobile-bottom-nav { display: none !important; }
+    }
+
+    /* Mobile Fixed Bottom Tab Bar */
+    .mobile-bottom-nav {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--rule);
+      padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+    }
+
+    .mobile-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 60px;
+    }
+
+    .mob-tab {
+      background: none;
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .mob-tab.active { color: var(--ink); }
+    .mob-tab.active svg { color: #B48A00; }
+
+    /* Cards & Helpers */
+    .stack-6 > * + * { margin-top: 24px; }
+    .stack-5 > * + * { margin-top: 20px; }
+    .stack-4 > * + * { margin-top: 16px; }
+    .stack-3 > * + * { margin-top: 12px; }
+    .stack-2 > * + * { margin-top: 8px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .card { padding: 20px; }
+    }
+
+    .notice-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--signal-border);
+      background: var(--signal-soft);
+      padding: 12px 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .notice-banner svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--warn-text);
+    }
+
+    .danger-card {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .warn-card {
+      background: var(--signal-soft);
+      border: 1px solid var(--signal-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    /* Scanner Desktop Split Grid */
+    .scan-grid-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 1024px) {
+      .scan-grid-layout {
+        grid-template-columns: 1fr 340px;
+        align-items: start;
+      }
+      .sticky-aside {
+        position: sticky;
+        top: 76px;
+      }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-lg { min-height: 52px; }
+    .btn-sm { min-height: 38px; padding: 6px 12px; font-size: 12px; border-radius: 10px; }
+
+    .btn-dark { background: var(--ink); color: #FFFFFF; }
+    .btn-dark:hover:not(:disabled) { background: #262626; }
+
+    .btn-signal { background: var(--signal); color: var(--ink); }
+    .btn-signal:hover:not(:disabled) { background: var(--signal-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: rgba(17, 17, 17, 0.2);
+      color: var(--ink);
+    }
+    .btn-outline:hover:not(:disabled) { background: #F3F2EE; }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+    .btn-danger-outline:hover:not(:disabled) { background: var(--danger-soft); }
+
+    /* Mode Selector */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .mode-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .mode-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 60px;
+      padding: 12px 14px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      text-align: right;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mode-btn:hover { border-color: rgba(17, 17, 17, 0.4); }
+    .mode-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+    .mode-btn .mode-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .mode-btn.active .mode-sub { color: rgba(255, 255, 255, 0.78); }
+    .mode-btn.active svg { color: var(--signal); }
+
+    /* Denomination Chips (Interactive Selector Buttons) */
+    .denom-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .denom-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--rule);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .denom-btn:hover { background: #ECEBE6; }
+    .denom-btn.active {
+      background: var(--signal);
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    /* 4-Step Progress Strip */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .step-btn {
+      min-height: 46px;
+      padding: 6px 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .step-btn.current {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--signal);
+    }
+
+    .step-btn.done {
+      background: var(--pass-soft);
+      border-color: var(--pass-border);
+      color: var(--pass);
+    }
+
+    /* Camera Viewfinder */
+    .viewfinder {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #111111;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      .viewfinder { aspect-ratio: 16 / 10; }
+    }
+
+    .viewfinder video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.15s ease;
+      display: block;
+    }
+
+    .vf-idle {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      text-align: center;
+      color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .vf-icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--signal);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vf-overlay-frame-wrap {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .vf-overlay-frame {
+      position: relative;
+      width: 92%;
+      max-height: 82%;
+      border: 2px solid var(--signal);
+      border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
+      transition: aspect-ratio 0.2s ease;
+    }
+
+    .corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: #FFFFFF;
+      border-style: solid;
+      border-width: 0;
+    }
+    .corner.tr { top: -2px; right: -2px; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 4px; }
+    .corner.tl { top: -2px; left: -2px; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 4px; }
+    .corner.br { bottom: -2px; right: -2px; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 4px; }
+    .corner.bl { bottom: -2px; left: -2px; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 4px; }
+
+    .vf-frame-meta {
+      position: absolute;
+      top: -24px;
+      right: 0;
+      left: 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--signal);
+    }
+
+    .vf-top-bar {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .vf-ctrl-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(0, 0, 0, 0.62);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    .vf-ctrl-btn.on {
+      background: var(--signal);
+      border-color: var(--signal);
+      color: var(--ink);
+    }
+
+    .vf-quality-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      backdrop-filter: blur(6px);
+    }
+    .vf-quality-chip.good { background: rgba(21, 128, 61, 0.92); color: #FFFFFF; }
+    .vf-quality-chip.warning { background: rgba(245, 196, 0, 0.95); color: var(--ink); }
+    .vf-quality-chip.rejected { background: rgba(220, 38, 38, 0.92); color: #FFFFFF; }
+
+    .vf-zoom-bar {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(6px);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .vf-zoom-bar input[type="range"] {
+      flex: 1;
+      accent-color: var(--signal);
+      cursor: pointer;
+      height: 20px;
+    }
+
+    .vf-countdown {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      text-align: center;
+      padding: 20px;
+    }
+    .vf-countdown-num {
+      font-size: 56px;
+      font-weight: 800;
+      color: var(--signal);
+      line-height: 1;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .btn-row-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Banknote SVG Diagram */
+    .diagram-box {
+      position: relative;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid rgba(17, 17, 17, 0.16);
+    }
+
+    .diagram-meta {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Result Screen */
+    .verdict-card {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+    }
+    .verdict-card.good_match { border-color: var(--pass); }
+    .verdict-card.needs_review { border-color: #D4A700; }
+    .verdict-card.suspect { border-color: var(--danger); }
+    .verdict-card.critical { border-color: var(--danger-dark); }
+
+    .verdict-head {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .verdict-head {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px;
+      }
+    }
+    .verdict-head.good_match { background: var(--pass); color: #FFFFFF; }
+    .verdict-head.needs_review { background: var(--signal); color: var(--ink); }
+    .verdict-head.suspect { background: var(--danger); color: #FFFFFF; }
+    .verdict-head.critical { background: var(--danger-dark); color: #FFFFFF; }
+
+    .verdict-score {
+      font-size: 40px;
+      font-weight: 800;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Checklist */
+    .list-divided {
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .list-divided > * + * {
+      border-top: 1px solid var(--rule);
+    }
+
+    .check-row { padding: 16px; }
+    .check-tri {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .tri-btn {
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--rule);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .tri-btn.yes.active { background: var(--pass); border-color: var(--pass); color: #FFFFFF; }
+    .tri-btn.no.active { background: var(--danger); border-color: var(--danger); color: #FFFFFF; }
+    .tri-btn.na.active { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+
+    /* Thumbnails & Metrics Grid */
+    .thumbs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .thumbs-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .thumb-card {
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .thumb-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: #000000;
+      display: block;
+    }
+    .thumb-card-info {
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+
+    .metrics-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      text-align: center;
+    }
+    @media (min-width: 640px) {
+      .metrics-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* Segmented Tabs */
+    .segmented {
+      display: inline-flex;
+      background: var(--track);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      min-height: 38px;
+      padding: 6px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .seg-btn.dark-active {
+      background: var(--ink);
+      color: var(--signal);
+    }
+
+    /* Inputs */
+    .input {
+      min-height: 48px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--rule);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+    }
+    .input:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.35);
+    }
+    .input.dup {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger-dark);
+    }
+
+    .bundle-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .bundle-form { grid-template-columns: 160px 1fr auto; }
+    }
+
+    /* Grids for Guide & History */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .dl-list { margin: 0; font-size: 12px; }
+    .dl-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid var(--rule);
+    }
+    .dl-row:first-child { border-top: 0; }
+    .dl-row dt { color: var(--ink-muted); flex-shrink: 0; }
+    .dl-row dd { margin: 0; text-align: left; font-weight: 600; color: var(--ink); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: right;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--rule);
+      white-space: nowrap;
+    }
+    thead th {
+      background: var(--canvas);
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr.hl-50k { background: rgba(254, 252, 232, 0.7); }
+
+    .status-pass { color: var(--pass); font-weight: 700; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
+    .status-warning { color: var(--warn-text); font-weight: 700; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
+    .status-fail { color: var(--danger); font-weight: 700; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
+    .status-not_visible { color: var(--ink-muted); font-weight: 500; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
+
+    .history-card {
+      display: flex;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+    .history-card.critical { border-color: rgba(127, 29, 29, 0.5); }
+    .history-thumb {
+      width: 108px;
+      height: 76px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--rule);
+      background: #000;
+      flex-shrink: 0;
+    }
+    .history-thumb-placeholder {
+      width: 108px;
+      height: 76px;
+      border-radius: 10px;
+      background: #F3F2EE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: #F3F2EE; color: var(--ink); }
+    .icon-btn.danger:hover { background: var(--danger-soft); color: var(--danger); }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid var(--rule);
+      border-top-color: var(--ink);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .text-muted { color: var(--ink-muted); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-base { font-size: 16px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 22px; }
+    .text-2xl { font-size: 26px; }
+    .fw-bold { font-weight: 700; }
+    .fw-extrabold { font-weight: 800; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .flex-center { display: flex; align-items: center; gap: 8px; }
+    .hidden { display: none !important; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand-btn" data-nav="scan">كاشف الدينار</button>
+      <nav class="desktop-nav" aria-label="التنقل الرئيسي">
+        <button type="button" class="nav-link active" data-nav="scan">فحص الورقة</button>
+        <button type="button" class="nav-link" data-nav="history">السجل والربطة</button>
+        <button type="button" class="nav-link" data-nav="guide">دليل الفئات</button>
+      </nav>
+      <button type="button" class="header-cta" id="btn-new-top">فحص جديد</button>
+    </div>
+  </header>
+
+  <main class="main-container" id="app-root"></main>
+
+  <nav class="mobile-bottom-nav" aria-label="التنقل السفلي">
+    <div class="mobile-nav-grid">
+      <button type="button" class="mob-tab active" data-nav="scan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <span>الفحص</span>
+      </button>
+      <button type="button" class="mob-tab" data-nav="history">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span>السجل والربطة</span>
+      </button>
+      <button type="button" class="mob-tab" data-nav="guide">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>دليل الفئات</span>
+      </button>
+    </div>
+  </nav>
+
+  <input id="fallback-file-input" type="file" accept="image/*" capture="environment" class="sr-only" />
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* =====================================================================
+       1. Embedded Reference Database (All 7 IQD Denominations + Critical Rules)
+       ===================================================================== */
+    const IQD_DB = [
+      {
+        value: '250',
+        titleAr: '250 دينار',
+        sizeCategory: 'small',
+        dimensionsLabel: '130 × 65 ملم',
+        wMm: 130,
+        hMm: 65,
+        aspectRatio: 130 / 65,
+        aspectTolerance: 0.14,
+        palette: { primary: '#2B5B84', secondary: '#7BA1C2', accent: '#1E3A5F', bgLight: '#EFF5FA' },
+        watermark: 'رأس حصان عربي',
+        securityThread: 'خيط أمان صلب رفيع',
+        hasSparkAny: false,
+        hasClearWindowAny: false,
+        editions: [
+          {
+            key: '2013_2018_enhanced',
+            label: 'محسّن 2013+',
+            frontMotif: 'الإسطرلاب العربي',
+            backMotif: 'الملوية في سامراء',
+            signatureNote: 'إصدارات 2018+ قد تحمل اسم المحافظ مطبوعاً بدلاً من التوقيع اليدوي.',
+            hasSpark: false,
+            hasRollingStar: false,
+            hasClearWindow: false,
+            hasSeeThrough: false,
+            hasTactile: true,
+            tactileShape: 'circle',
+            tactileCount: 1,
+            tactileLabel: 'دائرة بارزة واحدة على الحافة اليسرى'
+          },
+          {
+            key: '2003_old',
+            label: 'إصدار 2003',
+            frontMotif: 'الإسطرلاب العربي',
+            backMotif: 'الملوية في سامراء',
+            signatureNote: 'توقيع المحافظ اليدوي لتلك الحقبة.',
+            hasSpark: false,
+            hasRollingStar: false,
+            hasClearWindow: false,
+            hasSeeThrough: false,
+            hasTactile: false,
+            tactileShape: 'none',
+            tactileCount: 0,
+            tactileLabel: 'بدون دوائر بارزة (قانوني التداول)'
+          }
+        ],
+        hl: { wm: [74, 24, 18, 52], threadX: 54 }
+      },
+      {
+        value: '500',
+        titleAr: '500 دينار',
+        sizeCategory: 'small',
+        dimensionsLabel: '142 × 66–67 ملم',
+        wMm: 142,
+        hMm: 66.5,
+        aspectRatio: 142 / 66.5,
+        aspectTolerance: 0.14,
+        palette: { primary: '#2A7B76', secondary: '#7DB5B0', accent: '#1B4F4C', bgLight: '#EFF7F6' },
+        watermark: 'رأس حصان عربي',
+        securityThread: 'خيط أمان بنص عربي مقروء بالضوء النافذ',
+        hasSparkAny: false,
+        hasClearWindowAny: false,
+        editions: [
+          {
+            key: '2013_2018_enhanced',
+            label: 'محسّن 2013+',
+            frontMotif: 'سد دوكان',
+            backMotif: 'الثور المجنح الآشوري',
+            signatureNote: 'بعض طبعات 2018+ تحمل الاسم المطبوع للمحافظ.',
+            hasSpark: false,
+            hasRollingStar: false,
+            hasClearWindow: false,
+            hasSeeThrough: false,
+            hasTactile: true,
+            tactileShape: 'circle',
+            tactileCount: 2,
+            tactileLabel: 'دائرتان بارزتان على الحافة اليسرى'
+          },
+          {
+            key: '2003_old',
+            label: 'إصدار 2003',
+            frontMotif: 'سد دوكان',
+            backMotif: 'الثور المجنح الآشوري',
+            signatureNote: 'توقيع المحافظ اليدوي.',
+            hasSpark: false,
+            hasRollingStar: false,
+            hasClearWindow: false,
+            hasSeeThrough: false,
+            hasTactile: false,
+            tactileShape: 'none',
+            tactileCount: 0,
+            tactileLabel: 'بدون دوائر بارزة (قانوني التداول)'
+          }
+        ],
+        hl: { wm: [74, 22, 18, 56], threadX: 52 }
+      },
+      {
+        value: '1000',
+        titleAr: '1,000 دينار',
+        sizeCategory: 'small',
+        dimensionsLabel: '142 × 66 ملم',
+        wMm: 142,
+        hMm: 66,
+        aspectRatio: 142 / 66,
+        aspectTolerance: 0.14,
+        palette: { primary: '#8C6239', secondary: '#C9A77D', accent: '#593D22', bgLight: '#F9F4EE' },
+        watermark: 'رأس حصان عربي',
+        securityThread: 'خيط أمان بنص عربي متصل بالضوء النافذ',
+        hasSparkAny: false,
+        hasClearWindowAny: false,
+        editions: [
+          {
+            key: 'newer',
+            label: 'إصدار 2018 (الأهوار)',
+            frontMotif: 'شعار إدراج الأهوار (مشحوف وشمس/نجمة آشورية)',
+            backMotif: 'المدرسة المستنصرية في بغداد',
+            signatureNote: 'لا يُشترط وجود SPARK. قد يحمل اسم المحافظ مطبوعاً.',
+            hasSpark: false,
+            hasRollingStar: false,
+            hasClearWindow: false,
+            hasSeeThrough: false,
+            hasTactile: true,
+            tactileShape: 'circle',
+            tactileCount: 3,
+            tactileLabel: '3 دوائر بارزة على الحافة اليسرى'
+          },
+          {
+            key: '2003_old',
+            label: 'إصدار 2003',
+            frontMotif: 'الدينار الإسلامي الذهبي',
+            backMotif: 'المدرسة المستنصرية في بغداد',
+            signatureNote: 'توقيع المحافظ؛ بعض طبعات 2013+ أضيفت لها 3 دوائر بارزة.',
+            hasSpark: false,
+            hasRollingStar: false,
+            hasClearWindow: false,
+            hasSeeThrough: false,
+            hasTactile: true,
+            tactileShape: 'circle',
+            tactileCount: 3,
+            tactileLabel: '3 دوائر بارزة (طبعات 2013+) أو بدونها في 2003'
+          }
+        ],
+        hl: { wm: [75, 22, 17, 56], threadX: 50 }
+      },
+      {
+        value: '5000',
+        titleAr: '5,000 دينار',
+        sizeCategory: 'large',
+        dimensionsLabel: '158–159 × 78–79 ملم',
+        wMm: 158.5,
+        hMm: 78.5,
+        aspectRatio: 158.5 / 78.5,
+        aspectTolerance: 0.12,
+        palette: { primary: '#1E4F8A', secondary: '#6B96C8', accent: '#133159', bgLight: '#EEF3FA' },
+        watermark: 'رأس حصان عربي',
+        securityThread: 'خيط RollingStar بعرض 4 ملم (أخضر ↔ أزرق) في المحسّن',
+        hasSparkAny: true,
+        hasClearWindowAny: true,
+        editions: [
+          {
+            key: '2013_2018_enhanced',
+            label: 'محسّن 2013–2023',
+            frontMotif: 'شلال كلي علي بك',
+            backMotif: 'حصن الأخيضر',
+            signatureNote: 'بعض إصدارات 2018+ تحمل اسم المحافظ مطبوعاً بدلاً من التوقيع اليدوي.',
+            hasSpark: true,
+            sparkTransition: 'أخضر ↔ أزرق',
+            hasRollingStar: true,
+            rollingStarTransition: 'أخضر ↔ أزرق (4 ملم)',
+            hasClearWindow: true,
+            clearWindowMotif: 'نافذة شفافة مدمجة',
+            hasSeeThrough: false,
+            hasTactile: true,
+            tactileShape: 'bar',
+            tactileCount: 1,
+            tactileLabel: 'شريط بارز واحد على الحافة اليسرى'
+          },
+          {
+            key: '2003_old',
+            label: 'إصدار 2003',
+            frontMotif: 'شلال كلي علي بك',
+            backMotif: 'حصن الأخيضر',
+            signatureNote: 'متداولة قانونياً؛ غياب SPARK لا يُعد دليلاً على التزوير.',
+            hasSpark: false,
+            hasRollingStar: false,
+            hasClearWindow: false,
+            hasSeeThrough: false,
+            hasTactile: false,
+            tactileShape: 'none',
+            tactileCount: 0,
+            tactileLabel: 'بدون شريط بارز أو SPARK (قانوني)'
+          }
+        ],
+        hl: { wm: [74, 20, 18, 60], threadX: 43, spark: [18, 58, 16, 24], win: [6, 12, 11, 32] }
+      },
+      {
+        value: '10000',
+        titleAr: '10,000 دينار',
+        sizeCategory: 'large',
+        dimensionsLabel: '170 × 78 ملم',
+        wMm: 170,
+        hMm: 78,
+        aspectRatio: 170 / 78,
+        aspectTolerance: 0.12,
+        palette: { primary: '#2F6E49', secondary: '#7BB38F', accent: '#1D472E', bgLight: '#EFF6F1' },
+        watermark: 'رأس حصان عربي',
+        securityThread: 'خيط RollingStar بعرض 4 ملم (ذهبي ↔ أخضر/أزرق) في المحسّن',
+        hasSparkAny: true,
+        hasClearWindowAny: true,
+        editions: [
+          {
+            key: '2013_2018_enhanced',
+            label: 'معدّل 2013–2018+',
+            frontMotif: 'نصب الحرية في بغداد',
+            backMotif: 'المنارة الحدباء في الموصل',
+            signatureNote: 'بعض إصدارات 2018+ تحمل اسم المحافظ مطبوعاً بدلاً من التوقيع اليدوي.',
+            hasSpark: true,
+            sparkTransition: 'ذهبي ↔ أخضر',
+            hasRollingStar: true,
+            rollingStarTransition: 'ذهبي ↔ أخضر/أزرق (4 ملم)',
+            hasClearWindow: true,
+            clearWindowMotif: 'نافذة شفافة Varifeye',
+            hasSeeThrough: false,
+            hasTactile: true,
+            tactileShape: 'bar',
+            tactileCount: 2,
+            tactileLabel: 'شريطان بارزان على الحافة اليسرى (2014+)'
+          },
+          {
+            key: '2003_old',
+            label: 'إصدار 2003',
+            frontMotif: 'العالم الحسن بن الهيثم',
+            backMotif: 'المنارة الحدباء في الموصل',
+            signatureNote: 'لا تزال متداولة قانونياً بالتوازي مع الإصدار المعدّل.',
+            hasSpark: false,
+            hasRollingStar: false,
+            hasClearWindow: false,
+            hasSeeThrough: false,
+            hasTactile: false,
+            tactileShape: 'none',
+            tactileCount: 0,
+            tactileLabel: 'بدون شريطين بارزين أو SPARK (قانوني)'
+          }
+        ],
+        hl: { wm: [75, 20, 17, 60], threadX: 44, spark: [18, 55, 15, 26], win: [7, 12, 11, 30] }
+      },
+      {
+        value: '25000',
+        titleAr: '25,000 دينار',
+        sizeCategory: 'large',
+        dimensionsLabel: '175–177 × 78 ملم',
+        wMm: 176,
+        hMm: 78,
+        aspectRatio: 176 / 78,
+        aspectTolerance: 0.12,
+        palette: { primary: '#8B2635', secondary: '#C97B84', accent: '#591620', bgLight: '#FAF0F1' },
+        watermark: 'رأس حصان عربي',
+        securityThread: 'خيط RollingStar بعرض 4 ملم (بنفسجي ↔ أخضر) في المحسّن',
+        hasSparkAny: true,
+        hasClearWindowAny: true,
+        editions: [
+          {
+            key: '2013_2018_enhanced',
+            label: 'معدّل 2013+',
+            frontMotif: 'فلاحة تحمل جرة وجرار زراعي',
+            backMotif: 'الملك حمورابي يتسلم الشريعة',
+            signatureNote: 'بعض طبعات 2018+ تحمل الاسم المطبوع للمحافظ.',
+            hasSpark: true,
+            sparkTransition: 'بنفسجي ↔ أخضر',
+            hasRollingStar: true,
+            rollingStarTransition: 'بنفسجي ↔ أخضر (4 ملم)',
+            hasClearWindow: true,
+            clearWindowMotif: 'نافذة شفافة Varifeye',
+            hasSeeThrough: false,
+            hasTactile: true,
+            tactileShape: 'bar',
+            tactileCount: 3,
+            tactileLabel: '3 أشرطة بارزة على الحافة اليسرى'
+          },
+          {
+            key: '2003_old',
+            label: 'إصدار 2003',
+            frontMotif: 'فلاحة تحمل سنابل حنطة ودينار ذهبي',
+            backMotif: 'مسلة حمورابي',
+            signatureNote: 'قانونية التداول بالتوازي مع الإصدار المعدّل.',
+            hasSpark: false,
+            hasRollingStar: false,
+            hasClearWindow: false,
+            hasSeeThrough: false,
+            hasTactile: false,
+            tactileShape: 'none',
+            tactileCount: 0,
+            tactileLabel: 'بدون 3 أشرطة بارزة أو SPARK (قانوني)'
+          }
+        ],
+        hl: { wm: [75, 18, 17, 64], threadX: 43, spark: [18, 54, 15, 27], win: [7, 12, 11, 30] }
+      },
+      {
+        value: '50000',
+        titleAr: '50,000 دينار',
+        sizeCategory: 'large',
+        dimensionsLabel: '156–160 × 65 ملم',
+        wMm: 158,
+        hMm: 65,
+        aspectRatio: 158 / 65,
+        aspectTolerance: 0.12,
+        palette: { primary: '#7A542E', secondary: '#C29D70', accent: '#4A3118', bgLight: '#F8F3EC' },
+        watermark: 'رأس حصان عربي + رقم 50000 مائي مضيء (Electrotype)',
+        securityThread: 'خيط RollingStar بعرض 4 ملم (بنفسجي ↔ أخضر)',
+        hasSparkAny: true,
+        hasClearWindowAny: true,
+        specialSizeWarning: 'انتبه: ورقة 50,000 دينار أضيق وأقصر (156–160 × 65 ملم) من فئتي 10,000 و25,000 دينار.',
+        editions: [
+          {
+            key: 'newer',
+            label: 'إصدار 2015+',
+            frontMotif: 'ناعور ونخيل وشلال كلي علي بك وجرة آشورية',
+            backMotif: 'صيادون في الأهوار ومضيف وخارطة دجلة والفرات',
+            signatureNote: 'بعض إصدارات 2018+ تحمل اسم المحافظ مطبوعاً بدلاً من التوقيع اليدوي.',
+            hasSpark: true,
+            sparkTransition: 'أزرق ↔ أخضر (الجرة الآشورية)',
+            hasRollingStar: true,
+            rollingStarTransition: 'بنفسجي ↔ أخضر (4 ملم)',
+            hasClearWindow: true,
+            clearWindowMotif: 'نافذة شفافة بشكل الملوية',
+            hasSeeThrough: true,
+            seeThroughMotif: 'نخلة آشورية متطابقة بالضوء النافذ',
+            hasTactile: true,
+            tactileShape: 'bar',
+            tactileCount: 4,
+            tactileLabel: '4 أشرطة بارزة + عنصر لمسي يظهر 50000 عند الإمالة'
+          }
+        ],
+        hl: { wm: [75, 18, 17, 64], threadX: 46, spark: [17, 54, 14, 30], win: [6, 12, 11, 32], reg: [61, 15, 9, 24] }
+      }
+    ];
+
+    const DENOM_MAP = {};
+    IQD_DB.forEach((d) => { DENOM_MAP[d.value] = d; });
+
+    const CRITICAL_RULES = [
+      {
+        tone: 'warn',
+        title: 'الإصدارات القديمة (2003) قانونية',
+        body: 'الأوراق المؤرخة 2003 لا تزال متداولة قانونياً بالتوازي مع الإصدارات المحسّنة (2013–2023). غياب حبر SPARK أو الأشرطة البارزة في ورقة 2003 لا يُعد دليلاً على التزوير.'
+      },
+      {
+        tone: 'neutral',
+        title: 'اسم المحافظ المطبوع (2018+)',
+        body: 'بعض إصدارات 2018 فصاعداً تحمل الاسم المطبوع للمحافظ بدلاً من التوقيع اليدوي؛ هذا طبيعي في الطبعات الرسمية.'
+      },
+      {
+        tone: 'danger',
+        title: 'تحذير حرج: الأوراق المثقَّبة بأربع ثقوب',
+        body: 'هناك أوراق أصلية في خامتها مبطلة ومعدة للإتلاف وسُرقت من فرع الموصل بعد 2014، ثم تُرمَّم ثقوبها الأربعة وتُباع. هذه الأوراق غير صالحة للتداول وتُصادر في المصارف.'
+      },
+      {
+        tone: 'warn',
+        title: 'قياس فئة 50,000 دينار',
+        body: 'ورقة 50,000 دينار أضيق وأقصر (156–160 × 65 ملم) من فئتي 10,000 (170 × 78 ملم) و25,000 (175–177 × 78 ملم).'
+      }
+    ];
+
+    const ADVANCED_STEPS = [
+      {
+        key: 'front',
+        label: '1. الوجه الأمامي (إضاءة مباشرة)',
+        shortLabel: 'الأمامي',
+        instruction: 'ضع الوجه الأمامي للورقة مسطحاً داخل الإطار تحت إضاءة متوازنة لفحص الأبعاد، الألوان، حدة الطباعة، الرقم التسلسلي، وآثار الثقوب الأربعة.'
+      },
+      {
+        key: 'back',
+        label: '2. الوجه الخلفي (إضاءة مباشرة)',
+        shortLabel: 'الخلفي',
+        instruction: 'اقلب الورقة والتقط الوجه الخلفي للتأكد من تطابقه مع الفئة والإصدار الأماميين وتناسق جودة الطباعة والزخارف.'
+      },
+      {
+        key: 'backlight',
+        label: '3. فحص الإضاءة الخلفية (Backlight)',
+        shortLabel: 'الضوء الخلفي',
+        instruction: 'ارفع الورقة أمام مصدر ضوء قوي (شباك أو مصباح أبيض) والتقطها لإظهار رأس الحصان المائي، الرقم 50000 المضيء، خيط الأمان الداخلي، والعلامة المتطابقة.'
+      },
+      {
+        key: 'tilt',
+        label: '4. فحص الإمالة واللون المتغير (Tilt Test)',
+        shortLabel: 'الإمالة',
+        instruction: 'يلتقط التطبيق صورتين بفارق 3 ثوانٍ أثناء إمالة الورقة نحو الضوء لقياس تغيّر اللون (HSV Delta) في منطقة SPARK وخيط الأمان العريض RollingStar.'
+      }
+    ];
+
+    const ROLE_LABELS = {
+      front: 'الوجه الأمامي',
+      back: 'الوجه الخلفي',
+      backlight: 'إضاءة خلفية',
+      tilt1: 'إمالة 1',
+      tilt2: 'إمالة 2'
+    };
+
+    const HISTORY_KEY = 'iqd_checker_history_v1';
+    const BUNDLE_KEY = 'iqd_checker_bundle_v1';
+
+    /* =====================================================================
+       2. Inline SVG Icons
+       ===================================================================== */
+    const ICONS = {
+      camera: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+      upload: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+      flash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" y1="6" x2="18" y2="6"/></svg>',
+      warn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+      shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
+      check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+      checkCircle: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+      x: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+      minus: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+      zap: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      layers: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+      trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+      copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+      share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+      rotate: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+      plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>',
+      info: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+      zoom: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>',
+      eyeOff: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>',
+      sun: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+      scanEye: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>'
+    };
+
+    /* =====================================================================
+       3. State & Helpers
+       ===================================================================== */
+    const state = {
+      activeTab: 'scan',
+      historySubTab: 'history',
+      guideFilter: 'all',
+      guideEditionIdx: {},
+      scanMode: 'quick',
+      selectedDenom: 'auto',
+      stepIndex: 0,
+      viewPhase: 'capture', // capture | analyzing | result
+      captures: {},
+      pendingCapture: null,
+      localAnalysis: null,
+      aiAvailable: false,
+      useAiAuto: true,
+      isRunningAi: false,
+      aiAnalysis: null,
+      aiError: '',
+      checklist: { paperFeel: null, tactileMarks: null, serialMatch: null, noFourHoles: null, uvCheck: null },
+      serialNumber: '',
+      savedRecordId: null,
+      history: [],
+      bundle: [],
+      bundleDenom: '50000',
+      bundleAlert: null,
+      feedbackMsg: '',
+      camera: {
+        stream: null,
+        active: false,
+        starting: false,
+        error: '',
+        torchSupported: false,
+        torchOn: false,
+        nativeZoom: false,
+        zoomMin: 1,
+        zoomMax: 3,
+        zoomStep: 0.1,
+        zoom: 1,
+        liveQuality: null,
+        qualityTimer: null,
+        notice: '',
+        tiltCountdown: null,
+        tiltTimer: null
+      }
+    };
+
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const ARABIC_DIGITS = {
+      '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+      '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4', '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9'
+    };
+
+    function normalizeSerial(s) {
+      return String(s || '')
+        .trim()
+        .split('')
+        .map((ch) => ARABIC_DIGITS[ch] || ch)
+        .join('')
+        .replace(/[\s\-_]+/g, '')
+        .toUpperCase();
+    }
+
+    function loadStorage(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveStorage(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(arr));
+      } catch {
+        if (key === HISTORY_KEY) {
+          try {
+            const compact = arr.slice(0, 20).map((r) => Object.assign({}, r, { thumbnailUrl: '' }));
+            localStorage.setItem(key, JSON.stringify(compact));
+          } catch {}
+        }
+      }
+    }
+
+    function checkSerialDup(serial, excludeId) {
+      const norm = normalizeSerial(serial);
+      if (norm.length < 4) return false;
+      const inHist = state.history.some((h) => h.id !== excludeId && normalizeSerial(h.serialNumber) === norm);
+      const inBundle = state.bundle.some((b) => b.normalized === norm);
+      return inHist || inBundle;
+    }
+
+    function editionDisplayName(key) {
+      if (key === '2003_old') return 'الإصدار القديم (2003)';
+      if (key === '2013_2018_enhanced') return 'الإصدار المحسّن (2013–2018)';
+      if (key === 'newer') return 'إصدار حديث (2015–2023)';
+      return 'غير محدد';
+    }
+
+    function getActiveEdition(denomVal, edKey) {
+      const spec = DENOM_MAP[denomVal];
+      if (!spec) return null;
+      if (edKey && edKey !== 'unknown') {
+        const found = spec.editions.find((e) => e.key === edKey);
+        if (found) return found;
+      }
+      return spec.editions[0];
+    }
+
+    function getCurrentStep() {
+      return state.scanMode === 'quick' ? ADVANCED_STEPS[0] : ADVANCED_STEPS[state.stepIndex];
+    }
+
+    function showFeedback(msg) {
+      state.feedbackMsg = msg;
+      render();
+      setTimeout(() => {
+        if (state.feedbackMsg === msg) {
+          state.feedbackMsg = '';
+          render();
+        }
+      }, 2800);
+    }
+
+    /* =====================================================================
+       4. Proportional Inline SVG Banknote Diagram
+       ===================================================================== */
+    function renderBanknoteSvg(spec, edition, compact) {
+      const vbW = Math.round(spec.wMm * 2);
+      const vbH = Math.round(spec.hMm * 2);
+      const hl = spec.hl;
+      const p = spec.palette;
+
+      const wmX = (hl.wm[0] / 100) * vbW;
+      const wmY = (hl.wm[1] / 100) * vbH;
+      const wmW = (hl.wm[2] / 100) * vbW;
+      const wmH = (hl.wm[3] / 100) * vbH;
+      const thX = (hl.threadX / 100) * vbW;
+
+      let extras = '';
+      if (edition.hasClearWindow && hl.win) {
+        extras += `<rect x="${(hl.win[0]/100)*vbW}" y="${(hl.win[1]/100)*vbH}" width="${(hl.win[2]/100)*vbW}" height="${(hl.win[3]/100)*vbH}" rx="4" fill="#fff" fill-opacity="0.9" stroke="#111" stroke-width="1.2" stroke-opacity="0.4"/>`;
+      }
+      if (edition.hasSpark && hl.spark) {
+        const sx = (hl.spark[0]/100)*vbW, sy = (hl.spark[1]/100)*vbH, sw = (hl.spark[2]/100)*vbW, sh = (hl.spark[3]/100)*vbH;
+        extras += `<rect x="${sx}" y="${sy}" width="${sw}" height="${sh}" rx="5" fill="${p.primary}" fill-opacity="0.85" stroke="#F5C400" stroke-width="1.6"/>
+                   <text x="${sx + sw/2}" y="${sy + sh/2 + 3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">SPARK</text>`;
+      }
+      if (edition.hasSeeThrough && hl.reg) {
+        extras += `<rect x="${(hl.reg[0]/100)*vbW}" y="${(hl.reg[1]/100)*vbH}" width="${(hl.reg[2]/100)*vbW}" height="${(hl.reg[3]/100)*vbH}" rx="3" fill="#F5C400" fill-opacity="0.32" stroke="${p.accent}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
+      }
+      if (edition.hasRollingStar) {
+        extras += `<rect x="${thX-5}" y="${vbH*0.22}" width="10" height="14" fill="#F5C400" fill-opacity="0.72"/>
+                   <rect x="${thX-5}" y="${vbH*0.56}" width="10" height="14" fill="#F5C400" fill-opacity="0.72"/>`;
+      }
+      if (edition.hasTactile && edition.tactileCount > 0) {
+        for (let i = 0; i < edition.tactileCount; i++) {
+          if (edition.tactileShape === 'circle') {
+            extras += `<circle cx="19" cy="${vbH*0.56 + i*12}" r="4" fill="${p.accent}"/>`;
+          } else {
+            extras += `<rect x="12" y="${vbH*0.42 + i*12}" width="12" height="4.5" rx="2" fill="${p.accent}"/>`;
+          }
+        }
+      }
+
+      const metaHtml = compact
+        ? `<div dir="rtl" class="diagram-meta"><span>${esc(spec.dimensionsLabel)}</span><span>·</span><span>${esc(edition.tactileLabel)}</span>${edition.hasSpark ? `<span>·</span><strong style="color:#111">SPARK: ${esc(edition.sparkTransition)}</strong>` : ''}</div>`
+        : '';
+
+      return `
+        <div dir="ltr" style="width:100%">
+          <div class="diagram-box" style="max-width:${compact ? '270px' : '100%'};aspect-ratio:${spec.wMm}/${spec.hMm};background:${p.bgLight}">
+            <svg viewBox="0 0 ${vbW} ${vbH}" style="width:100%;height:100%;display:block" role="img" aria-label="مخطط فئة ${esc(spec.titleAr)}">
+              <rect width="${vbW}" height="${vbH}" fill="${p.bgLight}"/>
+              <rect x="6" y="6" width="${vbW-12}" height="${vbH-12}" rx="6" fill="none" stroke="${p.primary}" stroke-width="2.5" stroke-opacity="0.4"/>
+              <rect x="11" y="11" width="${vbW-22}" height="${vbH-22}" rx="4" fill="${p.secondary}" fill-opacity="0.16" stroke="${p.accent}" stroke-width="1" stroke-opacity="0.25" stroke-dasharray="4 2"/>
+              <path d="M ${vbW*0.28} ${vbH*0.85} Q ${vbW*0.5} ${vbH*0.2} ${vbW*0.72} ${vbH*0.85}" fill="none" stroke="${p.primary}" stroke-width="1.4" stroke-opacity="0.2"/>
+              <rect x="${wmX}" y="${wmY}" width="${wmW}" height="${wmH}" rx="6" fill="#fff" fill-opacity="0.74" stroke="${p.primary}" stroke-width="1.3" stroke-dasharray="3 2"/>
+              <path d="M ${wmX+wmW*0.55} ${wmY+wmH*0.24} c 6 4 8 12 4 20 c -4 8 -14 14 -16 24 l 14 0 c 6 -8 14 -16 14 -28 c 0 -10 -7 -16 -16 -16 z" fill="${p.primary}" fill-opacity="0.22"/>
+              ${spec.value === '50000' ? `<text x="${wmX+wmW/2}" y="${wmY+wmH*0.85}" text-anchor="middle" font-size="10" font-weight="700" fill="${p.accent}" fill-opacity="0.7">50000</text>` : ''}
+              <rect x="${thX - (edition.hasRollingStar ? 5 : 2)}" y="8" width="${edition.hasRollingStar ? 10 : 4}" height="${vbH-16}" fill="${edition.hasRollingStar ? p.accent : p.primary}" fill-opacity="${edition.hasRollingStar ? 0.65 : 0.42}"/>
+              ${extras}
+              <text x="${vbW-22}" y="28" text-anchor="end" font-size="${compact ? 18 : 22}" font-weight="800" fill="${p.accent}">${Number(spec.value).toLocaleString('en-US')}</text>
+              <text x="22" y="${vbH-18}" text-anchor="start" font-size="${compact ? 13 : 15}" font-weight="700" fill="${p.accent}" fill-opacity="0.78">IQD</text>
+              <text x="${vbW*0.56}" y="25" text-anchor="middle" font-size="9.5" font-weight="700" fill="${p.accent}" fill-opacity="0.8">البنك المركزي العراقي</text>
+            </svg>
+          </div>
+          ${metaHtml}
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       5. Local Computer Vision Engine (Canvas)
+       ===================================================================== */
+    function loadImg(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('تعذر تحميل الصورة للتحليل المحلي.'));
+        img.src = url;
+      });
+    }
+
+    function rgbToHsv(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn), d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === rn) h = ((gn - bn) / d) % 6;
+        else if (max === gn) h = (bn - rn) / d + 2;
+        else h = (rn - gn) / d + 4;
+        h *= 60;
+        if (h < 0) h += 360;
+      }
+      return [h, max === 0 ? 0 : d / max, max];
+    }
+
+    function hueDiff(h1, h2) {
+      const d = Math.abs(h1 - h2) % 360;
+      return d > 180 ? 360 - d : d;
+    }
+
+    function createThumbnail(url, maxW = 320) {
+      return loadImg(url).then((img) => {
+        const scale = Math.min(1, maxW / img.width);
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = c.getContext('2d');
+        if (!ctx) return url;
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        return c.toDataURL('image/jpeg', 0.72);
+      });
+    }
+
+    function compressForAi(url, maxDim = 1280) {
+      return loadImg(url).then((img) => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const out = c.toDataURL('image/jpeg', 0.84);
+        return { base64: out.replace(/^data:image\/jpeg;base64,/, ''), mimeType: 'image/jpeg' };
+      });
+    }
+
+    function analyzeCanvasQuality(canvas, role) {
+      const sw = 240;
+      const sh = Math.max(120, Math.round((canvas.height / Math.max(1, canvas.width)) * sw));
+      const tmp = document.createElement('canvas');
+      tmp.width = sw; tmp.height = sh;
+      const ctx = tmp.getContext('2d');
+      ctx.drawImage(canvas, 0, 0, sw, sh);
+      const data = ctx.getImageData(0, 0, sw, sh).data;
+      const total = sw * sh;
+      const gray = new Float32Array(total);
+      let sumLum = 0, glare = 0, dark = 0;
+      for (let i = 0; i < total; i++) {
+        const lum = 0.299 * data[i*4] + 0.587 * data[i*4+1] + 0.114 * data[i*4+2];
+        gray[i] = lum;
+        sumLum += lum;
+        if (lum > 246) glare++;
+        if (lum < 32) dark++;
+      }
+      const brightness = sumLum / total;
+      const glareRatio = glare / total;
+      const darkRatio = dark / total;
+
+      const x0 = Math.floor(sw * 0.15), x1 = Math.floor(sw * 0.85);
+      const y0 = Math.floor(sh * 0.15), y1 = Math.floor(sh * 0.85);
+      let lapSum = 0, lapSq = 0, lapN = 0;
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const i = y * sw + x;
+          const lap = gray[i - sw] + gray[i + sw] + gray[i - 1] + gray[i + 1] - 4 * gray[i];
+          lapSum += lap;
+          lapSq += lap * lap;
+          lapN++;
+        }
+      }
+      const lapMean = lapN ? lapSum / lapN : 0;
+      const sharpness = Math.max(0, Math.round(lapN ? lapSq / lapN - lapMean * lapMean : 0));
+
+      const isBL = role === 'backlight';
+      const minBlur = isBL ? 26 : 55;
+      const warnBlur = isBL ? 55 : 105;
+      const issues = [];
+      let rejected = false;
+
+      if (sharpness < minBlur) { issues.push('الصورة ضبابية جداً وغير حادة'); rejected = true; }
+      else if (sharpness < warnBlur) { issues.push('الحدة متوسطة — قد تتأثر التفاصيل الدقيقة'); }
+
+      if (brightness < (isBL ? 35 : 55) || (!isBL && darkRatio > 0.65)) { issues.push('الإضاءة مظلمة جداً'); rejected = true; }
+      else if (!isBL && brightness < 78) { issues.push('الإضاءة منخفضة نسبياً'); }
+
+      if (!isBL && (brightness > 228 || glareRatio > 0.24)) { issues.push('الورقة محروقة بالإضاءة أو بها انعكاس شديد'); rejected = true; }
+      else if (!isBL && glareRatio > 0.12) { issues.push('يوجد انعكاس ضوئي واضح'); }
+
+      let guidance = 'صورة واضحة وجاهزة';
+      if (issues.length > 0) {
+        if (sharpness < warnBlur) guidance = 'ثبّت يدك وأبعد الكاميرا قليلاً';
+        else if (brightness < 78) guidance = 'أضئ الورقة أكثر أو شغّل الفلاش';
+        else guidance = 'غيّر الزاوية لتقليل انعكاس الضوء';
+      }
+
+      return {
+        sharpness,
+        brightness: Math.round(brightness),
+        glareRatio: Number(glareRatio.toFixed(3)),
+        status: rejected ? 'rejected' : issues.length > 0 ? 'warning' : 'good',
+        issues,
+        guidance
+      };
+    }
+
+    async function runLocalAnalysis(captures, selectedDenom) {
+      const frontImg = await loadImg(captures.front.dataUrl);
+
+      // Aspect ratio via Sobel edges
+      const aw = 220, ah = Math.max(120, Math.round((frontImg.height / Math.max(1, frontImg.width)) * aw));
+      const ac = document.createElement('canvas'); ac.width = aw; ac.height = ah;
+      const actx = ac.getContext('2d'); actx.drawImage(frontImg, 0, 0, aw, ah);
+      const adata = actx.getImageData(0, 0, aw, ah).data;
+      const gray = new Float32Array(aw * ah);
+      for (let i = 0; i < aw * ah; i++) gray[i] = 0.299*adata[i*4] + 0.587*adata[i*4+1] + 0.114*adata[i*4+2];
+      const er = new Float32Array(ah), ec = new Float32Array(aw);
+      let strong = 0;
+      for (let y = 2; y < ah - 2; y++) {
+        for (let x = 2; x < aw - 2; x++) {
+          const gx = -gray[(y-1)*aw+(x-1)] + gray[(y-1)*aw+(x+1)] - 2*gray[y*aw+(x-1)] + 2*gray[y*aw+(x+1)] - gray[(y+1)*aw+(x-1)] + gray[(y+1)*aw+(x+1)];
+          const gy = -gray[(y-1)*aw+(x-1)] - 2*gray[(y-1)*aw+x] - gray[(y-1)*aw+(x+1)] + gray[(y+1)*aw+(x-1)] + 2*gray[(y+1)*aw+x] + gray[(y+1)*aw+(x+1)];
+          if (Math.hypot(gx, gy) > 95) { er[y]++; ec[x]++; strong++; }
+        }
+      }
+      let aspectRatio;
+      if (strong < 120) {
+        aspectRatio = { status: 'not_visible', reason: 'حواف الورقة غير واضحة بما يكفي مقابل الخلفية لقياس النسبة بدقة.' };
+      } else {
+        const rt = Math.max(4, Math.max(...er) * 0.2), ct = Math.max(4, Math.max(...ec) * 0.2);
+        let t = 0; while (t < ah - 1 && er[t] < rt) t++;
+        let b = ah - 1; while (b > t && er[b] < rt) b--;
+        let l = 0; while (l < aw - 1 && ec[l] < ct) l++;
+        let r = aw - 1; while (r > l && ec[r] < ct) r--;
+        const bw = Math.max(1, r - l), bh = Math.max(1, b - t);
+        const fill = (bw * bh) / (aw * ah);
+        const ratio = bw >= bh ? bw / bh : bh / bw;
+        if (selectedDenom === 'auto') {
+          const ok = ratio >= 1.75 && ratio <= 2.65;
+          aspectRatio = {
+            status: ok ? 'pass' : 'warning',
+            reason: ok
+              ? `نسبة الأبعاد المقدرة (${ratio.toFixed(2)}:1) ضمن نطاق فئات الدينار العراقي (1.98 إلى 2.43).`
+              : `نسبة الأبعاد المقدرة (${ratio.toFixed(2)}:1) خارج النطاق المعتاد — صوّر الورقة مسطحة داخل الإطار.`
+          };
+        } else {
+          const spec = DENOM_MAP[selectedDenom];
+          const dev = (Math.abs(ratio - spec.aspectRatio) / spec.aspectRatio) * 100;
+          if (fill <= 0.15 || fill >= 0.94) {
+            aspectRatio = { status: 'not_visible', reason: 'التأطير قريب جداً أو بعيد لقياس الحواف آلياً بدقة.' };
+          } else if (dev > spec.aspectTolerance * 100) {
+            aspectRatio = { status: 'warning', reason: `تفاوت (${dev.toFixed(0)}%) عن نسبة فئة ${spec.titleAr} (${spec.aspectRatio.toFixed(2)}:1 مقابل ${ratio.toFixed(2)}:1). انتبه خاصةً لورقة 50,000 الأقصر من 25,000.` };
+          } else {
+            aspectRatio = { status: 'pass', reason: `نسبة الأبعاد المقدرة (${ratio.toFixed(2)}:1) قريبة من مرجع فئة ${spec.titleAr} (${spec.aspectRatio.toFixed(2)}:1).` };
+          }
+        }
+      }
+
+      // Color uniformity
+      let sumSat = 0, cCount = 0;
+      for (let y = Math.floor(ah * 0.15); y < Math.floor(ah * 0.85); y++) {
+        for (let x = Math.floor(aw * 0.15); x < Math.floor(aw * 0.85); x++) {
+          const idx = (y * aw + x) * 4;
+          const [, s] = rgbToHsv(adata[idx], adata[idx+1], adata[idx+2]);
+          sumSat += s; cCount++;
+        }
+      }
+      const satMean = cCount ? sumSat / cCount : 0;
+      const colorUniformity = satMean < 0.04
+        ? { status: 'warning', reason: 'تشبّع الألوان منخفض جداً (باهتة أو رمادية). تأكد من الإضاءة الطبيعية.' }
+        : satMean > 0.65
+          ? { status: 'warning', reason: 'تشبّع الألوان مرتفع بشكل غير معتاد (قد يكون مرشح كاميرا أو طباعة غير قياسية).' }
+          : { status: 'pass', reason: `تشبّع وتوازن الألوان طبيعي (${Math.round(satMean * 100)}%).` };
+
+      // Four-holes circular patch anomaly scan
+      const zones = [
+        [0.22, 0.28], [0.78, 0.28], [0.22, 0.72], [0.78, 0.72], [0.36, 0.5], [0.64, 0.5]
+      ];
+      let hits = 0;
+      zones.forEach(([cx, cy]) => {
+        const px = Math.floor(cx * aw), py = Math.floor(cy * ah);
+        let inSum = 0, inN = 0, ringSum = 0, ringN = 0;
+        for (let dy = -16; dy <= 16; dy++) {
+          for (let dx = -16; dx <= 16; dx++) {
+            const x = px + dx, y = py + dy;
+            if (x < 0 || x >= aw || y < 0 || y >= ah) continue;
+            const d = Math.hypot(dx, dy);
+            const lum = gray[y * aw + x];
+            if (d <= 6) { inSum += lum; inN++; }
+            else if (d >= 10 && d <= 16) { ringSum += lum; ringN++; }
+          }
+        }
+        if (inN && ringN && (ringSum / ringN - inSum / inN) > 48) hits++;
+      });
+      const fourHoles = hits >= 3
+        ? { status: 'warning', reason: `رُصدت ${hits} بقع دائرية داكنة متباينة عن محيطها — قد تكون من التصميم أو آثار ثقوب مرممة. افحصها أمام مصدر ضوء فوراً.` }
+        : { status: 'pass', reason: 'لم تُرصد بقع ترقيع دائرية متكررة تشبه الثقوب الأربعة. استمر بالفحص اليدوي أمام الضوء.' };
+
+      // Backlight translucency
+      let backlight = null;
+      if (captures.backlight) {
+        const blImg = await loadImg(captures.backlight.dataUrl);
+        const bc = document.createElement('canvas'); bc.width = 160; bc.height = 80;
+        const bctx = bc.getContext('2d'); bctx.drawImage(blImg, 0, 0, 160, 80);
+        const bd = bctx.getImageData(0, 0, 160, 80).data;
+        let lumSum = 0, bright = 0, n = 0;
+        for (let y = 10; y < 70; y++) {
+          for (let x = 20; x < 140; x++) {
+            const i = (y * 160 + x) * 4;
+            const l = 0.299*bd[i] + 0.587*bd[i+1] + 0.114*bd[i+2];
+            lumSum += l; if (l > 155) bright++; n++;
+          }
+        }
+        const mean = lumSum / Math.max(1, n);
+        const score = Math.min(100, Math.round((mean / 220) * 70 + (bright / Math.max(1, n)) * 30));
+        backlight = mean < 70
+          ? { status: 'warning', score, reason: 'الإضاءة الخلفية ضعيفة لإبراز العلامة المائية وخيط الأمان. ارفع الورقة أمام ضوء أقوى.' }
+          : { status: 'pass', score, reason: `شدة نفاذ الضوء مناسبة (${score}%) لمراجعة رأس الحصان المائي وخيط الأمان.` };
+      }
+
+      // Tilt HSV Delta
+      let tilt = null;
+      if (captures.tilt1 && captures.tilt2) {
+        const [i1, i2] = await Promise.all([loadImg(captures.tilt1.dataUrl), loadImg(captures.tilt2.dataUrl)]);
+        const readD = (im) => {
+          const c = document.createElement('canvas'); c.width = 160; c.height = 80;
+          const ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0, 160, 80);
+          return ctx.getImageData(0, 0, 160, 80).data;
+        };
+        const d1 = readD(i1), d2 = readD(i2);
+        const measure = (x0, y0, x1, y1) => {
+          let hS = 0, sS = 0, vS = 0, cnt = 0;
+          for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) {
+              const idx = (y * 160 + x) * 4;
+              const [h1, s1, v1] = rgbToHsv(d1[idx], d1[idx+1], d1[idx+2]);
+              const [h2, s2, v2] = rgbToHsv(d2[idx], d2[idx+1], d2[idx+2]);
+              if (s1 > 0.08 || s2 > 0.08) hS += hueDiff(h1, h2);
+              sS += Math.abs(s1 - s2); vS += Math.abs(v1 - v2); cnt++;
+            }
+          }
+          const ah = cnt ? hS / cnt : 0, as = cnt ? sS / cnt : 0, av = cnt ? vS / cnt : 0;
+          return { ah, combined: Math.min(100, Math.round((ah / 60) * 55 + as * 110 + av * 40)) };
+        };
+        const ov = measure(12, 8, 148, 72);
+        const sp = measure(22, 34, 64, 70);
+        const th = measure(58, 5, 90, 75);
+        const maxZ = Math.max(sp.combined, th.combined);
+        tilt = {
+          meanHue: Number(ov.ah.toFixed(1)),
+          sparkShift: sp.combined,
+          threadShift: th.combined,
+          overallShift: ov.combined,
+          status: maxZ >= 18 ? 'pass' : 'warning',
+          reason: maxZ >= 18
+            ? `رُصد تغيّر لوني واضح بين صورتي الإمالة (SPARK: ${sp.combined}% · الخيط: ${th.combined}%).`
+            : `التغيّر اللوني ضعيف (${maxZ}%). أمِل الورقة بزاوية أوضح أمام الضوء (ولا يُتوقع تغيّر في 2003 أو الفئات الصغيرة).`
+        };
+      }
+
+      return { aspectRatio, colorUniformity, fourHoles, backlight, tilt, frontQuality: captures.front.quality };
+    }
+
+    /* =====================================================================
+       6. Transparent Weighted Scoring Engine
+       ===================================================================== */
+    function computeAssessment() {
+      const local = state.localAnalysis;
+      if (!local) return null;
+      const ai = state.aiAnalysis;
+      const cl = state.checklist;
+      const denomAssumed = state.selectedDenom !== 'auto'
+        ? state.selectedDenom
+        : (ai && ai.detectedDenomination && ai.detectedDenomination !== 'unknown' ? ai.detectedDenomination : 'unknown');
+      const editionAssumed = ai && ai.detectedEdition ? ai.detectedEdition : 'unknown';
+      const isOld2003 = editionAssumed === '2003_old';
+      const spec = denomAssumed !== 'unknown' ? DENOM_MAP[denomAssumed] : null;
+      const activeEd = denomAssumed !== 'unknown' ? getActiveEdition(denomAssumed, editionAssumed) : null;
+      const expectsSpark = Boolean(activeEd && activeEd.hasSpark && !isOld2003);
+      const isDup = checkSerialDup(state.serialNumber, state.savedRecordId);
+
+      const breakdown = [];
+      const missing = [];
+      const failed = [];
+      const warnings = [];
+
+      const qSt = local.frontQuality.status === 'good' ? 'pass' : local.frontQuality.status === 'warning' ? 'warning' : 'fail';
+      breakdown.push({ label: 'جودة ووضوح صورة الوجه الأمامي', status: qSt, weight: 10, reason: local.frontQuality.issues.length ? local.frontQuality.issues.join(' · ') : `حدة (${local.frontQuality.sharpness}) وسطوع (${local.frontQuality.brightness}) مناسبان.` });
+      if (qSt === 'fail') failed.push('صورة الوجه الأمامي ضبابية أو سيئة الإضاءة');
+
+      breakdown.push({ label: 'نسبة أبعاد الورقة (الطول إلى العرض)', status: local.aspectRatio.status, weight: 12, reason: local.aspectRatio.reason });
+      if (local.aspectRatio.status === 'warning') warnings.push('نسبة الأبعاد تحتاج مقارنة يدوية (تأكد من تصوير الورقة مسطحة).');
+      else if (local.aspectRatio.status === 'not_visible') missing.push('قياس حواف الورقة آلياً غير حاسم');
+
+      breakdown.push({ label: 'تناسق وتوازن الألوان', status: local.colorUniformity.status, weight: 8, reason: local.colorUniformity.reason });
+      breakdown.push({ label: 'فحص أولي لبقع "الثقوب الأربعة"', status: local.fourHoles.status, weight: 12, reason: local.fourHoles.reason });
+      if (local.fourHoles.status === 'warning') warnings.push('رُصد تباين دائري داكن؛ راجع الورقة أمام الضوء للتأكد من خلوها من ثقوب مرممة.');
+
+      if (local.backlight) {
+        breakdown.push({ label: 'نفاذ الضوء الخلفي (Backlight)', status: local.backlight.status, weight: 10, reason: local.backlight.reason });
+      } else {
+        missing.push('صورة الإضاءة الخلفية (وضع الفحص المتقدم)');
+      }
+
+      if (local.tilt) {
+        const ts = (!expectsSpark && local.tilt.status === 'warning') ? 'not_visible' : local.tilt.status;
+        breakdown.push({
+          label: 'اختبار الإمالة وتغيّر اللون (HSV Delta)',
+          status: ts,
+          weight: expectsSpark ? 14 : 6,
+          reason: isOld2003
+            ? 'إصدار 2003 لا يحتوي حبر SPARK أو خيط RollingStar متغير اللون، لذا لا يُخصم من التقييم.'
+            : (spec && !spec.hasSparkAny ? `فئة ${spec.titleAr} لا تتضمن حبر SPARK.` : local.tilt.reason)
+        });
+      } else if (expectsSpark) {
+        missing.push('اختبار الإمالة لحبر SPARK وخيط RollingStar');
+      }
+
+      if (ai) {
+        const ast = ai.trimmingAndPrintQuality || 'not_visible';
+        breakdown.push({ label: 'تحليل بصري متقدم للطباعة والزخارف والقصّ', status: ast, weight: 16, reason: ai.summaryAr || '' });
+        if (ai.serialMatchStatus && ai.serialMatchStatus !== 'not_visible') {
+          breakdown.push({ label: 'تطابق الرقمين التسلسليين داخل الورقة (AI)', status: ai.serialMatchStatus, weight: 14, reason: (ai.serialFrontReadings || []).join(' / ') });
+          if (ai.serialMatchStatus === 'fail') failed.push('عدم تطابق الرقم التسلسلي في موضعي الورقة');
+        }
+        if (ai.fourHolesSuspicion === 'high') failed.push('اشتباه بصري مرتفع بآثار ثقوب أربعة مرممة');
+        else if (ai.fourHolesSuspicion === 'possible') warnings.push('اشتباه أولي بآثار ترقيع — دقق الورقة أمام ضوء قوي.');
+      }
+
+      const addManual = (label, val, weight, okMsg, badMsg, missMsg) => {
+        if (val === null) { if (missMsg) missing.push(missMsg); return; }
+        breakdown.push({ label, status: val ? 'pass' : 'fail', weight, reason: val ? okMsg : badMsg });
+        if (!val) failed.push(badMsg);
+      };
+
+      addManual('ملمس الورق القطني الخشن والمقرمش', cl.paperFeel, 14, 'تم التأكيد يدوياً بأن الورق خشن ومتماسك.', 'ملمس الورق أملس أو لين بشكل غير طبيعي.', 'تأكيد ملمس الورق باليد');
+      addManual('البروز اللمسي والأشرطة/الدوائر', cl.tactileMarks, 14, activeEd ? `تم تأكيد: ${activeEd.tactileLabel}` : 'تم تأكيد البروز اللمسي لعبارة البنك المركزي العراقي.', 'غياب البروز اللمسي أو خطأ في عدد الأشرطة/الدوائر.', 'فحص البروز اللمسي على الحافة اليسرى');
+      addManual('مطابقة الرقم التسلسلي وخلوه من التسييل', cl.serialMatch, 12, 'الرقمان التسلسليان متطابقان بدون تسييل حبر.', 'عدم تطابق الرقم التسلسلي أو تسييل بالحبر.', 'مطابقة الرقم التسلسلي يدوياً');
+      addManual('خلو الورقة من آثار الثقوب الأربعة المرممة', cl.noFourHoles, 16, 'خالية من أي ترقيع دائري أو لصق.', 'اشتباه بوجود آثار ثقوب أربعة مرممة أو لصق.', 'التأكد من خلو الورقة من الثقوب المرممة');
+      addManual('فحص مصباح UV 365nm (اختياري)', cl.uvCheck, 10, 'لم تتوهج الورقة بالكامل، وتوهجت الألياف فقط.', 'توهج كامل أو غياب الألياف الأمنية تحت UV 365nm.', '');
+
+      if (state.serialNumber.trim().length > 0) {
+        breakdown.push({
+          label: 'فحص تكرار الرقم التسلسلي في السجل والربطة',
+          status: isDup ? 'fail' : 'pass',
+          weight: 12,
+          reason: isDup ? 'تحذير حرج: الرقم التسلسلي مسجّل مسبقاً لورقة أخرى!' : 'الرقم التسلسلي غير مكرر في السجل الحالي.'
+        });
+        if (isDup) failed.unshift('رقم تسلسلي مكرر على أكثر من ورقة (احتمال تزوير جماعي)');
+      }
+
+      let activeW = 0, earned = 0;
+      breakdown.forEach((b) => {
+        if (b.status === 'not_visible') return;
+        const r = b.status === 'pass' ? 1 : b.status === 'warning' ? 0.5 : 0;
+        activeW += b.weight;
+        earned += b.weight * r;
+      });
+      let score = activeW > 0 ? Math.round((earned / activeW) * 100) : 0;
+
+      if (isOld2003) warnings.push('تنبيه قانوني: إصدار 2003 متداول قانونياً؛ غياب SPARK أو الأشرطة البارزة ليس دليلاً على التزوير.');
+      if (spec && spec.specialSizeWarning) warnings.push(spec.specialSizeWarning);
+
+      const critHoles = cl.noFourHoles === false || (ai && ai.fourHolesSuspicion === 'high');
+      if (isDup || critHoles) score = Math.min(score, 22);
+
+      const coreManualDone = cl.paperFeel !== null && cl.tactileMarks !== null && cl.noFourHoles !== null;
+      let verdict, label, subtitle, rec;
+
+      if (isDup) {
+        verdict = 'critical';
+        label = 'تحذير حرج: رقم تسلسلي مكرر';
+        subtitle = 'اشتباه قوي بتزوير جماعي — نفس الرقم التسلسلي سبق فحصه على ورقة أخرى.';
+        rec = 'لا تقبل الورقة قبل مقارنتها فوراً مع الورقة السابقة ومراجعة مصرف معتمد.';
+      } else if (critHoles) {
+        verdict = 'critical';
+        label = 'تحذير حرج: اشتباه بأوراق مثقَّبة مبطلة';
+        subtitle = 'مؤشرات وجود ثقوب أربعة مرممة (أوراق مسروقة مبطلة تُصادر بالمصارف).';
+        rec = 'ارفض استلام الورقة وأعد فحصها أمام إضاءة قوية وعند مصرف معتمد.';
+      } else if (failed.length > 0 || score < 55) {
+        verdict = 'suspect';
+        label = 'مشتبه بالتزوير — مؤشرات خلل';
+        subtitle = 'ظهرت علامة أو أكثر لا تتطابق مع المواصفات المرجعية لهذه الفئة.';
+        rec = 'راجع العناصر الفاشلة أدناه واستخدم جهاز فحص UV/MG/IR أو قارنها بورقة موثوقة.';
+      } else if (score >= 78 && (coreManualDone || Boolean(ai)) && missing.length <= 2) {
+        verdict = 'good_match';
+        label = 'تطابق بصري أولي جيد';
+        subtitle = 'لم تظهر مؤشرات خلل واضحة، لكن الكاميرا وحدها لا تُغني عن الفحص اللمسي أو UV للمبالغ الكبيرة.';
+        rec = 'للمبالغ الكبيرة، تأكد من الحبر المغناطيسي (MG) ومصباح UV 365nm وملمس الورق يدوياً.';
+      } else {
+        verdict = 'needs_review';
+        label = 'يحتاج تدقيقاً إضافياً';
+        subtitle = 'البيانات البصرية أو اللمسية غير مكتملة بعد لإعطاء تقييم مطمئن.';
+        rec = 'أكمل قائمة التحقق اليدوية أو نفّذ الفحص المتقدم (4 خطوات) لرفع دقة التقييم.';
+      }
+
+      return { verdict, label, subtitle, rec, score, isDup, critHoles, denomAssumed, editionAssumed, breakdown, missing, failed, warnings };
+    }
+
+    /* =====================================================================
+       7. Camera Control
+       ===================================================================== */
+    function stopCamera(rerender = true) {
+      if (state.camera.qualityTimer) { clearInterval(state.camera.qualityTimer); state.camera.qualityTimer = null; }
+      if (state.camera.tiltTimer) { clearInterval(state.camera.tiltTimer); state.camera.tiltTimer = null; }
+      if (state.camera.stream) {
+        state.camera.stream.getTracks().forEach((t) => t.stop());
+        state.camera.stream = null;
+      }
+      state.camera.active = false;
+      state.camera.starting = false;
+      state.camera.torchOn = false;
+      state.camera.tiltCountdown = null;
+      state.camera.liveQuality = null;
+      if (rerender) render();
+    }
+
+    async function startCamera() {
+      stopCamera(false);
+      state.camera.error = '';
+      state.camera.notice = '';
+      state.camera.starting = true;
+      render();
+
+      const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!window.isSecureContext && !isLocal) {
+        state.camera.starting = false;
+        state.camera.error = 'المتصفح يتطلب HTTPS لتشغيل الكاميرا المباشرة على الهاتف. استخدم زر "رفع صورة أو الكاميرا الافتراضية".';
+        render();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        state.camera.starting = false;
+        state.camera.error = 'هذا المتصفح لا يدعم تشغيل الكاميرا المباشرة. استخدم زر رفع الصورة.';
+        render();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        state.camera.stream = stream;
+        const track = stream.getVideoTracks()[0];
+        if (track && typeof track.getCapabilities === 'function') {
+          const caps = track.getCapabilities();
+          state.camera.torchSupported = Boolean(caps.torch);
+          if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+            state.camera.nativeZoom = true;
+            state.camera.zoomMin = caps.zoom.min || 1;
+            state.camera.zoomMax = Math.min(caps.zoom.max, 4);
+            state.camera.zoomStep = caps.zoom.step || 0.1;
+            state.camera.zoom = caps.zoom.min || 1;
+          } else {
+            state.camera.nativeZoom = false;
+            state.camera.zoomMin = 1;
+            state.camera.zoomMax = 3;
+            state.camera.zoomStep = 0.1;
+            state.camera.zoom = 1;
+          }
+        }
+        state.camera.starting = false;
+        state.camera.active = true;
+        render();
+        const vid = document.getElementById('live-video');
+        if (vid) { vid.srcObject = stream; vid.play().catch(() => {}); }
+        state.camera.qualityTimer = setInterval(() => {
+          const v = document.getElementById('live-video');
+          if (!v || v.readyState < 2 || !v.videoWidth) return;
+          const c = document.createElement('canvas');
+          c.width = 320;
+          c.height = Math.round((v.videoHeight / v.videoWidth) * 320);
+          c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+          const step = getCurrentStep();
+          state.camera.liveQuality = analyzeCanvasQuality(c, step.key === 'tilt' ? 'tilt1' : step.key);
+          const chip = document.getElementById('live-quality-chip');
+          if (chip) {
+            chip.className = `vf-quality-chip ${state.camera.liveQuality.status}`;
+            chip.textContent = state.camera.liveQuality.status === 'good' ? 'صورة واضحة وجاهزة' : state.camera.liveQuality.guidance;
+          }
+        }, 900);
+      } catch (err) {
+        state.camera.starting = false;
+        const name = err && err.name ? err.name : '';
+        state.camera.error = (name === 'NotAllowedError' || name === 'PermissionDeniedError')
+          ? 'تم رفض إذن الكاميرا. اسمح بالوصول من إعدادات المتصفح أو استخدم زر رفع الصورة.'
+          : name === 'NotFoundError'
+            ? 'لم يُعثر على كاميرا متصلة بهذا الجهاز. يمكنك رفع صورة واضحة للورقة.'
+            : 'تعذر فتح الكاميرا المباشرة. جرّب زر "رفع صورة أو الكاميرا الافتراضية".';
+        render();
+      }
+    }
+
+    async function captureFrame(role) {
+      const v = document.getElementById('live-video');
+      if (!v || !v.videoWidth) return null;
+      const vw = v.videoWidth, vh = v.videoHeight;
+      const factor = state.camera.nativeZoom ? 1 : Math.max(1, state.camera.zoom);
+      const cw = Math.round(vw / factor), ch = Math.round(vh / factor);
+      const sx = Math.round((vw - cw) / 2), sy = Math.round((vh - ch) / 2);
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      c.getContext('2d').drawImage(v, sx, sy, cw, ch, 0, 0, cw, ch);
+      const quality = analyzeCanvasQuality(c, role);
+      const dataUrl = c.toDataURL('image/jpeg', 0.9);
+      const thumbnailUrl = await createThumbnail(dataUrl);
+      return { role, dataUrl, thumbnailUrl, mimeType: 'image/jpeg', quality };
+    }
+
+    async function handleSingleCaptured(shot) {
+      state.captures[shot.role] = shot;
+      state.pendingCapture = null;
+      stopCamera(false);
+      if (state.scanMode === 'quick') {
+        await runFinalize();
+      } else if (state.stepIndex < ADVANCED_STEPS.length - 1) {
+        state.stepIndex++;
+        render();
+      } else {
+        await runFinalize();
+      }
+    }
+
+    async function runFinalize() {
+      if (!state.captures.front) return;
+      state.viewPhase = 'analyzing';
+      state.aiError = '';
+      state.savedRecordId = null;
+      render();
+      try {
+        state.localAnalysis = await runLocalAnalysis(state.captures, state.selectedDenom);
+        state.viewPhase = 'result';
+        render();
+        if (state.aiAvailable && state.useAiAuto) {
+          callServerAi();
+        }
+      } catch {
+        state.viewPhase = 'capture';
+        state.camera.notice = 'تعذر إكمال التحليل المحلي للصورة. أعد المحاولة بصورة أوضح.';
+        render();
+      }
+    }
+
+    async function callServerAi() {
+      if (!state.aiAvailable || state.isRunningAi) return;
+      state.isRunningAi = true;
+      state.aiError = '';
+      render();
+      try {
+        const roles = ['front', 'back', 'backlight', 'tilt1', 'tilt2'];
+        const images = [];
+        for (const role of roles) {
+          if (!state.captures[role]) continue;
+          const comp = await compressForAi(state.captures[role].dataUrl);
+          images.push({ role, mimeType: comp.mimeType, base64: comp.base64 });
+        }
+        const resp = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            images,
+            selectedDenomination: state.selectedDenom,
+            mode: state.scanMode,
+            userSerial: state.serialNumber.trim()
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.analysis) {
+          throw new Error(data.error || 'تعذر إتمام التحليل البصري عبر الخادم.');
+        }
+        state.aiAnalysis = data.analysis;
+        if (state.selectedDenom === 'auto' && data.analysis.detectedDenomination && data.analysis.detectedDenomination !== 'unknown') {
+          state.selectedDenom = data.analysis.detectedDenomination;
+        }
+      } catch (err) {
+        state.aiError = err && err.message ? err.message : 'فشل الاتصال بخدمة التحليل البصري.';
+      } finally {
+        state.isRunningAi = false;
+        render();
+      }
+    }
+
+    function resetScan(denom) {
+      stopCamera(false);
+      state.captures = {};
+      state.pendingCapture = null;
+      state.localAnalysis = null;
+      state.aiAnalysis = null;
+      state.aiError = '';
+      state.checklist = { paperFeel: null, tactileMarks: null, serialMatch: null, noFourHoles: null, uvCheck: null };
+      state.serialNumber = '';
+      state.savedRecordId = null;
+      state.stepIndex = 0;
+      state.viewPhase = 'capture';
+      if (denom) state.selectedDenom = denom;
+      render();
+    }
+
+    /* =====================================================================
+       8. Rendering Views
+       ===================================================================== */
+    function statusHtml(st) {
+      if (st === 'pass') return `<span class="status-pass">${ICONS.checkCircle} مقبول بصرياً</span>`;
+      if (st === 'warning') return `<span class="status-warning">${ICONS.warn} تحتاج مراجعة</span>`;
+      if (st === 'fail') return `<span class="status-fail">${ICONS.shield} مؤشر خلل</span>`;
+      return `<span class="status-not_visible">${ICONS.eyeOff} غير مرئي بالصورة</span>`;
+    }
+
+    function renderScanView() {
+      const banner = `
+        <div class="notice-banner">
+          ${ICONS.warn}
+          <p><strong>تنبيه المصداقية:</strong> كاميرا الهاتف وحدها تفحص العلامات البصرية فقط ولا تُغني عن الفحص اللمسي أو أجهزة <span class="mono fw-bold" dir="ltr">UV / MG / IR</span> عند استلام مبالغ كبيرة. النتيجة هي <strong>تقييم مخاطر ودرجة تطابق بصري</strong> مدعومة بالأسباب، وليست حكماً قاطعاً 100%.</p>
+        </div>
+      `;
+
+      if (state.viewPhase === 'analyzing') {
+        return `<div class="stack-6">${banner}
+          <div class="card" style="padding:48px 20px;text-align:center">
+            <div class="spinner"></div>
+            <h2 class="text-lg fw-extrabold" style="margin-top:16px">جاري تحليل الصور محلياً…</h2>
+            <p class="text-sm text-muted" style="margin-top:6px">يُفحص وضوح الطباعة، نسبة الأبعاد، تناسق الألوان، وبقع الثقوب المحتملة داخل متصفحك.</p>
+          </div>
+        </div>`;
+      }
+
+      if (state.viewPhase === 'result') {
+        return `<div class="stack-6">${banner}${renderResultView()}</div>`;
+      }
+
+      const step = getCurrentStep();
+      const guideRatio = state.selectedDenom !== 'auto' ? DENOM_MAP[state.selectedDenom].aspectRatio : 2.18;
+      const previewSpec = state.selectedDenom !== 'auto' ? DENOM_MAP[state.selectedDenom] : DENOM_MAP['50000'];
+      const previewEd = getActiveEdition(previewSpec.value);
+      const isTilt = step.key === 'tilt';
+      const hasTilt1 = Boolean(state.captures.tilt1);
+
+      let camBlock = '';
+      if (state.pendingCapture) {
+        const pq = state.pendingCapture.quality;
+        camBlock = `
+          <div class="danger-card stack-4">
+            <div style="display:flex;gap:10px;align-items:flex-start">
+              <span style="color:var(--danger);flex-shrink:0">${ICONS.warn}</span>
+              <div class="stack-2">
+                <p class="fw-bold" style="color:var(--danger)">جودة الصورة غير كافية قبل التحليل</p>
+                <p class="text-sm">${esc(pq.guidance)}</p>
+                <p class="text-xs text-muted tabular">${esc(pq.issues.join(' · '))} — الحدة: ${pq.sharpness} · السطوع: ${pq.brightness}</p>
+              </div>
+            </div>
+            <div style="border-radius:12px;overflow:hidden;background:#000;text-align:center">
+              <img src="${esc(state.pendingCapture.dataUrl)}" alt="معاينة" style="max-height:240px;max-width:100%;display:block;margin:0 auto" />
+            </div>
+            <div class="btn-row-2">
+              <button type="button" class="btn btn-dark btn-lg" id="btn-retake-pending">${ICONS.rotate} إعادة الالتقاط بوضوح</button>
+              <button type="button" class="btn btn-outline btn-lg" id="btn-accept-pending">استخدام الصورة رغم التحذير</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const cssZoom = !state.camera.nativeZoom && state.camera.zoom > 1 ? state.camera.zoom : 1;
+        camBlock = `
+          <div class="viewfinder">
+            <video id="live-video" playsinline muted style="opacity:${state.camera.active ? 1 : 0};transform:scale(${cssZoom})"></video>
+            ${!state.camera.active ? `
+              <div class="vf-idle">
+                <div class="vf-icon-box">${step.key === 'backlight' ? ICONS.sun : isTilt ? ICONS.layers : ICONS.camera}</div>
+                <div class="stack-2" style="max-width:340px">
+                  <p class="text-base fw-bold">${state.camera.starting ? 'جاري فتح الكاميرا الخلفية…' : state.camera.error ? 'تعذر تشغيل الكاميرا المباشرة' : 'جاهز لبدء التصوير'}</p>
+                  <p class="text-xs" style="color:${state.camera.error ? '#FCA5A5' : 'rgba(255,255,255,0.78)'}">${esc(state.camera.error || 'ضع الورقة النقدية داخل الإطار التوجيهي بزاوية مستقيمة وإضاءة واضحة.')}</p>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
+                  <button type="button" class="btn btn-signal" id="btn-open-cam" ${state.camera.starting ? 'disabled' : ''}>${ICONS.camera} فتح الكاميرا الخلفية</button>
+                  <button type="button" class="btn" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.28)" id="btn-upload-alt">${ICONS.upload} رفع صورة أو الكاميرا الافتراضية</button>
+                </div>
+              </div>
+            ` : `
+              <div class="vf-overlay-frame-wrap">
+                <div class="vf-overlay-frame" style="aspect-ratio:${guideRatio}">
+                  <span class="corner tr"></span><span class="corner tl"></span><span class="corner br"></span><span class="corner bl"></span>
+                  <div class="vf-frame-meta">
+                    <span>${state.selectedDenom === 'auto' ? 'وضع التعرف التلقائي' : `إطار فئة ${esc(DENOM_MAP[state.selectedDenom].titleAr)}`}</span>
+                    <span dir="ltr" class="tabular">${guideRatio.toFixed(2)}:1</span>
+                  </div>
+                </div>
+              </div>
+              <div class="vf-top-bar">
+                <button type="button" class="vf-ctrl-btn ${state.camera.torchOn ? 'on' : ''}" id="btn-torch" aria-label="الفلاش">${ICONS.flash}<span>${state.camera.torchOn ? 'إطفاء' : 'الفلاش'}</span></button>
+                <div id="live-quality-chip" class="vf-quality-chip ${state.camera.liveQuality ? state.camera.liveQuality.status : 'warning'}">${esc(state.camera.liveQuality ? (state.camera.liveQuality.status === 'good' ? 'صورة واضحة وجاهزة' : state.camera.liveQuality.guidance) : 'جاري قياس الوضوح…')}</div>
+                <button type="button" class="vf-ctrl-btn" id="btn-close-cam">إغلاق</button>
+              </div>
+              ${state.camera.tiltCountdown !== null ? `
+                <div class="vf-countdown">
+                  <div class="vf-countdown-num tabular">${state.camera.tiltCountdown}</div>
+                  <p class="text-sm fw-bold" style="margin-top:8px">أمِل الورقة ببطء نحو الضوء الآن لالتقاط الصورة الثانية…</p>
+                </div>
+              ` : ''}
+              <div class="vf-zoom-bar">
+                ${ICONS.zoom}
+                <input type="range" id="zoom-slider" min="${state.camera.zoomMin}" max="${state.camera.zoomMax}" step="${state.camera.zoomStep}" value="${state.camera.zoom}" aria-label="التقريب الرقمي" />
+                <span class="tabular" dir="ltr" style="width:36px;text-align:left">${Number(state.camera.zoom).toFixed(1)}x</span>
+              </div>
+            `}
+          </div>
+          ${isTilt && hasTilt1 ? `
+            <div class="warn-card flex-between" style="padding:10px 14px">
+              <div class="flex-center">
+                <img src="${esc(state.captures.tilt1.thumbnailUrl)}" alt="إمالة 1" style="width:60px;height:38px;object-fit:cover;border-radius:6px;border:1px solid rgba(0,0,0,0.15)" />
+                <span class="text-xs fw-bold">تم حفظ اللقطة الأولى — أمِل الورقة ثم التقط اللقطة الثانية.</span>
+              </div>
+              <button type="button" class="nav-link" style="color:var(--danger);font-size:12px" id="btn-reset-tilt">إعادة</button>
+            </div>
+          ` : ''}
+          ${state.camera.notice ? `<div class="card" style="padding:10px 14px;font-size:12px;display:flex;gap:8px;align-items:center"><span style="color:var(--danger)">${ICONS.warn}</span><span>${esc(state.camera.notice)}</span></div>` : ''}
+          <div class="btn-row-2">
+            <button type="button" class="btn btn-dark btn-lg" id="btn-shutter" ${state.camera.tiltCountdown !== null ? 'disabled' : ''}>
+              ${ICONS.camera}
+              ${state.camera.tiltCountdown !== null
+                ? 'جاري التقاط الصورة الثانية…'
+                : state.camera.active
+                  ? (isTilt && !hasTilt1 ? 'ابدأ التقاط صورتي الإمالة (3 ثوانٍ)' : isTilt && hasTilt1 ? 'التقط صورة الإمالة الثانية' : 'التقاط الصورة الآن')
+                  : 'تشغيل الكاميرا والالتقاط'}
+            </button>
+            <button type="button" class="btn btn-outline btn-lg" id="btn-upload">${ICONS.upload} رفع صورة أو الكاميرا الافتراضية</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="stack-6">
+          ${banner}
+          <div class="scan-grid-layout">
+            <section class="stack-5">
+              <div class="stack-2">
+                <h1 class="text-2xl fw-extrabold">فحص الأوراق النقدية العراقية</h1>
+                <p class="text-sm text-muted">اختر وضع الفحص وحدّد الفئة لضبط الإطار التوجيهي على المقاس الصحيح للورقة.</p>
+              </div>
+
+              <div class="mode-grid">
+                <button type="button" class="mode-btn ${state.scanMode === 'quick' ? 'active' : ''}" data-mode="quick">
+                  ${ICONS.zap}
+                  <div>
+                    <div class="text-sm fw-bold">فحص سريع (صورة واحدة)</div>
+                    <div class="mode-sub">الوجه الأمامي فقط لفحص أولي وتصنيف الفئة</div>
+                  </div>
+                </button>
+                <button type="button" class="mode-btn ${state.scanMode === 'advanced' ? 'active' : ''}" data-mode="advanced">
+                  ${ICONS.layers}
+                  <div>
+                    <div class="text-sm fw-bold">فحص متقدم دقيق (4 خطوات)</div>
+                    <div class="mode-sub">أمامي · خلفي · إضاءة خلفية · اختبار الإمالة</div>
+                  </div>
+                </button>
+              </div>
+
+              <div class="card stack-3">
+                <div class="flex-between">
+                  <span class="text-sm fw-bold">الفئة (تضبط نسبة الإطار التوجيهي تلقائياً)</span>
+                  ${state.aiAvailable ? `
+                    <button type="button" class="denom-btn ${state.useAiAuto ? 'active' : ''}" id="btn-toggle-ai" style="min-height:34px;font-size:11px">
+                      ${ICONS.scanEye} ${state.useAiAuto ? 'التحليل البصري الإضافي: مفعّل' : 'التحليل المحلي فقط'}
+                    </button>
+                  ` : ''}
+                </div>
+                <div class="denom-row">
+                  <button type="button" class="denom-btn ${state.selectedDenom === 'auto' ? 'active' : ''}" data-denom="auto">تعرف تلقائي</button>
+                  ${IQD_DB.map((d) => `<button type="button" class="denom-btn tabular ${state.selectedDenom === d.value ? 'active' : ''}" data-denom="${d.value}">${Number(d.value).toLocaleString('en-US')}</button>`).join('')}
+                </div>
+              </div>
+
+              ${state.scanMode === 'advanced' ? `
+                <div class="stack-2">
+                  <div class="steps-grid">
+                    ${ADVANCED_STEPS.map((st, idx) => {
+                      const done = st.key === 'tilt' ? Boolean(state.captures.tilt1 && state.captures.tilt2) : Boolean(state.captures[st.key]);
+                      const cur = idx === state.stepIndex;
+                      return `<button type="button" class="step-btn ${cur ? 'current' : done ? 'done' : ''}" data-step="${idx}">${done && !cur ? ICONS.check : ''}<span>${esc(st.shortLabel)}</span></button>`;
+                    }).join('')}
+                  </div>
+                  <div class="flex-between text-xs">
+                    <button type="button" class="nav-link" id="btn-prev-step" ${state.stepIndex === 0 ? 'disabled style="opacity:0.35"' : ''}>→ الخطوة السابقة</button>
+                    ${state.captures.front ? `<button type="button" class="nav-link" style="color:var(--pass)" id="btn-finish-early">عرض النتيجة بالصور الحالية ←</button>` : ''}
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="card stack-4">
+                <div class="stack-2">
+                  <h3 class="text-lg fw-bold">${esc(step.label)}</h3>
+                  <p class="text-sm text-muted">${esc(step.instruction)}</p>
+                </div>
+                ${camBlock}
+              </div>
+            </section>
+
+            <aside class="sticky-aside stack-4">
+              <div class="card stack-3">
+                <div class="flex-between">
+                  <h2 class="text-sm fw-extrabold">${state.selectedDenom === 'auto' ? 'مثال مرجعي (50,000 دينار)' : `مخطط فئة ${esc(previewSpec.titleAr)}`}</h2>
+                  <button type="button" class="nav-link" style="font-size:12px;text-decoration:underline;color:var(--ink)" data-nav="guide">كل الفئات</button>
+                </div>
+                ${renderBanknoteSvg(previewSpec, previewEd, true)}
+                ${previewSpec.specialSizeWarning ? `<p class="text-xs fw-bold" style="color:var(--warn-text)">${esc(previewSpec.specialSizeWarning)}</p>` : ''}
+              </div>
+
+              <div class="danger-card stack-2">
+                <div class="flex-center" style="color:#991B1B">
+                  ${ICONS.shield}
+                  <h3 class="text-xs fw-extrabold">تحذير: الأوراق المثقَّبة (4 ثقوب)</h3>
+                </div>
+                <p class="text-xs" style="color:var(--danger-dark);line-height:1.6">أوراق أصلية الخامة أُبطلت وسُرقت من فرع الموصل بعد 2014 ثم تُرمَّم ثقوبها وتُباع. راقب الأركان والوسط أمام الضوء دائماً لأنها تُصادر بالمصارف.</p>
+              </div>
+
+              <div class="card stack-2">
+                <h3 class="text-xs fw-extrabold">ملاحظة الإصدارات القديمة (2003)</h3>
+                <p class="text-xs text-muted" style="line-height:1.6">لا تزال أوراق 2003 متداولة قانونياً؛ غياب حبر SPARK أو الأشرطة البارزة عليها لا يعني أنها مزورة. وبعض طبعات 2018+ تحمل اسم المحافظ مطبوعاً بدلاً من التوقيع اليدوي.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResultView() {
+      const a = computeAssessment();
+      if (!a) return '';
+      const denomTitle = a.denomAssumed !== 'unknown' ? DENOM_MAP[a.denomAssumed].titleAr : 'غير محددة تلقائياً';
+      const activeEd = a.denomAssumed !== 'unknown' ? getActiveEdition(a.denomAssumed, a.editionAssumed) : null;
+      const tactileHint = a.editionAssumed === '2003_old'
+        ? 'إصدار 2003 قد لا يحمل أشرطة/دوائر بارزة؛ تحقق فقط من بروز عبارة "البنك المركزي العراقي".'
+        : (activeEd ? `المواصفة المرجعية لهذه الفئة: ${activeEd.tactileLabel}.` : 'مرّر إصبعك على عبارة "البنك المركزي العراقي" والأشرطة/الدوائر البارزة.');
+
+      const capEntries = Object.keys(state.captures).map((k) => state.captures[k]).filter(Boolean);
+      const tilt = state.localAnalysis.tilt;
+
+      const checklistRows = [
+        { k: 'paperFeel', t: 'الورق خشن ومقرمش ومتماسك (ليس أملس كـ A4)', h: 'الورق القطني الأصلي يصدر خشخشة مميزة ويقاوم التمزق.' },
+        { k: 'tactileMarks', t: 'بروز واضح لعبارة "البنك المركزي العراقي" والعلامات اللمسية', h: tactileHint },
+        { k: 'serialMatch', t: 'رقم تسلسلي متطابق في الموضعين وخالٍ من التسييل', h: 'قارن الحروف والأرقام في الزاويتين وتأكد من حدة الطباعة.' },
+        { k: 'noFourHoles', t: 'خالية من أي آثار ثقوب أربعة مرممة أو لصق', h: 'افحص الأركان والوسط أمام الضوء؛ الأوراق المبطلة تُرمَّم بأربع دوائر.' },
+        { k: 'uvCheck', t: 'مصباح UV 365nm: لم تتوهج الورقة كاملة وتوهجت الألياف فقط (اختياري)', h: 'عند توفر مصباح أشعة فوق بنفسجية بطول موجي 365 نانومتر.' }
+      ];
+
+      return `
+        <div class="stack-6">
+          <div class="verdict-card ${a.verdict}">
+            <div class="verdict-head ${a.verdict}">
+              <div style="display:flex;align-items:flex-start;gap:12px">
+                ${a.verdict === 'good_match' ? ICONS.checkCircle : a.verdict === 'needs_review' ? ICONS.warn : ICONS.shield}
+                <div class="stack-2">
+                  <h2 class="text-xl fw-extrabold">${esc(a.label)}</h2>
+                  <p class="text-sm" style="opacity:0.95">${esc(a.subtitle)}</p>
+                </div>
+              </div>
+              <div class="verdict-score tabular">${a.score}<span style="font-size:18px">%</span></div>
+            </div>
+            <div style="padding:18px" class="stack-4">
+              <div class="flex-center text-sm text-muted" style="flex-wrap:wrap;gap:6px 12px">
+                <span>الفئة: <strong style="color:var(--ink)">${esc(denomTitle)}</strong></span>
+                <span>·</span>
+                <span>الإصدار: <strong style="color:var(--ink)">${esc(editionDisplayName(a.editionAssumed))}</strong></span>
+                <span>·</span>
+                <span>الصور: <strong style="color:var(--ink)" class="tabular">${capEntries.length}</strong></span>
+              </div>
+              <p style="background:var(--canvas);padding:12px 14px;border-radius:12px;font-size:14px;font-weight:500">${esc(a.rec)}</p>
+              <p class="text-xs text-muted">تنبيه المصداقية: لا يدّعي هذا التطبيق أن الورقة "أصلية 100%" أو "مزورة 100%". الدرجة المئوية تعكس تطابق المؤشرات المتاحة فقط ولا تُغني عن الفحص اللمسي أو UV/MG/IR للمبالغ الكبيرة.</p>
+            </div>
+          </div>
+
+          ${a.failed.length ? `
+            <div class="danger-card stack-2">
+              <p class="text-sm fw-bold" style="color:#991B1B">العلامات التي أظهرت خللاً:</p>
+              <ul style="margin:0;padding-right:20px;font-size:13px;color:var(--danger-dark)">
+                ${a.failed.map((f) => `<li>${esc(f)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          ${a.warnings.length ? `
+            <div class="warn-card stack-2">
+              <p class="text-sm fw-bold">تنبيهات مهمة وقواعد تمييز:</p>
+              <ul style="margin:0;padding-right:20px;font-size:13px;color:#3F3F3B">
+                ${a.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+
+          <div class="card stack-3">
+            <div class="stack-2">
+              <h3 class="text-base fw-bold">فحص تكرار الرقم التسلسلي (اختياري)</h3>
+              <p class="text-xs text-muted">أدخل الرقم التسلسلي لحفظه محلياً ومراقبة تكراره على ورقة أخرى. يدعم الأرقام العربية والإنجليزية.</p>
+            </div>
+            <input type="text" id="serial-result-input" class="input mono ${a.isDup ? 'dup' : ''}" dir="ltr" placeholder="مثال: AB12345678 أو ١٢٣٤٥٦٧٨" value="${esc(state.serialNumber)}" />
+            ${a.isDup ? `<div style="background:var(--danger-dark);color:#fff;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:700;display:flex;gap:8px;align-items:center">${ICONS.shield} احتمال تزوير جماعي: هذا الرقم التسلسلي مسجّل مسبقاً لورقة أخرى في السجل أو الربطة!</div>` : ''}
+          </div>
+
+          ${capEntries.length ? `
+            <div class="stack-3">
+              <h3 class="text-base fw-bold">الصور الملتقطة ومقاييس الرؤية المحلية</h3>
+              <div class="thumbs-grid">
+                ${capEntries.map((c) => `
+                  <div class="thumb-card">
+                    <img src="${esc(c.thumbnailUrl)}" alt="${esc(ROLE_LABELS[c.role])}" />
+                    <div class="thumb-card-info">
+                      <p class="fw-bold">${esc(ROLE_LABELS[c.role])}</p>
+                      <p class="text-muted tabular">حدة: ${c.quality.sharpness} · سطوع: ${c.quality.brightness}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              ${tilt ? `
+                <div class="card metrics-4">
+                  <div><p class="text-xs text-muted">متوسط تغيّر Hue</p><p class="text-lg fw-extrabold tabular" dir="ltr">${tilt.meanHue}°</p></div>
+                  <div><p class="text-xs text-muted">منطقة SPARK</p><p class="text-lg fw-extrabold tabular">${tilt.sparkShift}%</p></div>
+                  <div><p class="text-xs text-muted">خيط الأمان</p><p class="text-lg fw-extrabold tabular">${tilt.threadShift}%</p></div>
+                  <div><p class="text-xs text-muted">التغيّر الإجمالي</p><p class="text-lg fw-extrabold tabular">${tilt.overallShift}%</p></div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          ${state.aiAvailable ? `
+            <div class="card stack-3">
+              <div class="flex-between">
+                <div>
+                  <h3 class="text-base fw-bold">التحليل البصري المتقدم (ذكاء اصطناعي)</h3>
+                  <p class="text-xs text-muted">يفحص الطباعة والزخارف والإصدار ولا يقيّم الملمس أو UV أو MG.</p>
+                </div>
+                ${!state.aiAnalysis ? `<button type="button" class="btn btn-signal btn-sm" id="btn-run-ai" ${state.isRunningAi ? 'disabled' : ''}>${ICONS.scanEye} ${state.isRunningAi ? 'جاري التحليل…' : 'تشغيل التحليل البصري'}</button>` : ''}
+              </div>
+              ${state.aiError ? `<p class="text-xs" style="color:var(--danger)">${esc(state.aiError)}</p>` : ''}
+              ${state.aiAnalysis ? `<p style="background:var(--canvas);padding:12px;border-radius:10px;font-size:13px">${esc(state.aiAnalysis.summaryAr)}</p>` : ''}
+            </div>
+          ` : ''}
+
+          <div class="stack-3">
+            <div class="flex-between">
+              <h3 class="text-base fw-bold">قائمة التحقق اليدوية السريعة</h3>
+              <span class="text-xs text-muted">اضغط لتحديث درجة التطابق فوراً</span>
+            </div>
+            <div class="list-divided">
+              ${checklistRows.map((row) => {
+                const v = state.checklist[row.k];
+                return `
+                  <div class="check-row">
+                    <p class="text-sm fw-bold">${esc(row.t)}</p>
+                    <p class="text-xs text-muted" style="margin-top:4px">${esc(row.h)}</p>
+                    <div class="check-tri">
+                      <button type="button" class="tri-btn yes ${v === true ? 'active' : ''}" data-cl="${row.k}" data-val="true">${ICONS.check} نعم</button>
+                      <button type="button" class="tri-btn no ${v === false ? 'active' : ''}" data-cl="${row.k}" data-val="false">${ICONS.x} لا / خلل</button>
+                      <button type="button" class="tri-btn na ${v === null ? 'active' : ''}" data-cl="${row.k}" data-val="null">${ICONS.minus} غير مفحوص</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="stack-3">
+            <h3 class="text-base fw-bold">تفاصيل حساب الدرجة (بشفافية كاملة)</h3>
+            <div class="list-divided">
+              ${a.breakdown.map((b) => `
+                <div class="check-row flex-between" style="align-items:flex-start">
+                  <div style="max-width:680px">
+                    <p class="text-sm fw-bold">${esc(b.label)} <span class="text-xs text-muted tabular" style="font-weight:500">· وزن ${b.weight}</span></p>
+                    <p class="text-xs text-muted" style="margin-top:4px">${esc(b.reason)}</p>
+                  </div>
+                  ${statusHtml(b.status)}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          ${a.missing.length ? `
+            <div class="card stack-2">
+              <p class="text-xs fw-bold">خطوات إضافية لرفع دقة التقييم:</p>
+              <p class="text-xs text-muted">${esc(a.missing.join(' · '))}</p>
+            </div>
+          ` : ''}
+
+          <div class="stack-3">
+            <div class="btn-row-2">
+              <button type="button" class="btn btn-dark btn-lg" id="btn-save-history" ${state.savedRecordId ? 'disabled style="background:var(--pass);opacity:1"' : ''}>
+                ${ICONS.checkCircle} ${state.savedRecordId ? 'تم الحفظ في سجل الفحص' : 'حفظ النتيجة في السجل المحلي'}
+              </button>
+              <button type="button" class="btn btn-signal btn-lg" id="btn-new-scan">${ICONS.rotate} فحص ورقة جديدة</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <button type="button" class="btn btn-outline" id="btn-copy-summary">${ICONS.copy} نسخ الملخص</button>
+              <button type="button" class="btn btn-outline" id="btn-share-summary">${ICONS.share} مشاركة النتيجة</button>
+            </div>
+            ${state.feedbackMsg ? `<p class="text-xs fw-bold" style="text-align:center;color:var(--pass)">${esc(state.feedbackMsg)}</p>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistoryView() {
+      const dupCount = state.bundle.filter((b) => b.isDuplicate).length;
+      return `
+        <div class="stack-6">
+          <div class="flex-between">
+            <div>
+              <h2 class="text-2xl fw-extrabold">سجل الفحص وفحص الربطة</h2>
+              <p class="text-sm text-muted">محفوظة محلياً على جهازك فقط لمراقبة تكرار الأرقام التسلسلية.</p>
+            </div>
+            <div class="segmented">
+              <button type="button" class="seg-btn ${state.historySubTab === 'history' ? 'active' : ''}" data-htab="history">سجل الفحوصات (${state.history.length})</button>
+              <button type="button" class="seg-btn ${state.historySubTab === 'bundle' ? 'active' : ''}" data-htab="bundle">فحص ربطة (${state.bundle.length})</button>
+            </div>
+          </div>
+
+          ${state.feedbackMsg ? `<div style="background:var(--pass);color:#fff;padding:10px 14px;border-radius:12px;font-size:12px;font-weight:700">${esc(state.feedbackMsg)}</div>` : ''}
+
+          ${state.historySubTab === 'history' ? (
+            state.history.length === 0 ? `
+              <div class="card" style="padding:40px 20px;text-align:center">
+                <p class="text-base fw-bold">لا توجد فحوصات محفوظة بعد</p>
+                <p class="text-sm text-muted" style="margin-top:6px">عند إتمام أي فحص، اضغط على "حفظ النتيجة في السجل المحلي" لتظهر هنا.</p>
+              </div>
+            ` : `
+              <div style="display:flex;justify-content:flex-end">
+                <button type="button" class="btn btn-danger-outline btn-sm" id="btn-clear-history">${ICONS.trash} مسح السجل بالكامل</button>
+              </div>
+              <div class="grid-2">
+                ${state.history.map((r) => {
+                  const dName = r.detectedDenomination !== 'unknown' && DENOM_MAP[r.detectedDenomination] ? DENOM_MAP[r.detectedDenomination].titleAr : 'غير محددة';
+                  const stClass = r.verdict === 'good_match' ? 'status-pass' : r.verdict === 'needs_review' ? 'status-warning' : 'status-fail';
+                  return `
+                    <div class="history-card ${r.verdict === 'critical' ? 'critical' : ''}">
+                      ${r.thumbnailUrl ? `<img class="history-thumb" src="${esc(r.thumbnailUrl)}" alt="${esc(dName)}" />` : `<div class="history-thumb-placeholder">${esc(dName)}</div>`}
+                      <div style="flex:1;min-width:0" class="stack-2">
+                        <div class="flex-between">
+                          <span class="${stClass}">${esc(r.verdictLabel)}</span>
+                          <span class="text-base fw-extrabold tabular">${r.scorePercent}%</span>
+                        </div>
+                        <p class="text-xs text-muted">${esc(dName)} · ${esc(editionDisplayName(r.editionAssumed))}</p>
+                        ${r.serialNumber ? `<p class="text-xs mono fw-bold" dir="ltr" style="color:${r.isDuplicateSerial ? 'var(--danger-dark)' : 'var(--ink)'}">${esc(r.serialNumber)}${r.isDuplicateSerial ? ' (مكرر!)' : ''}</p>` : ''}
+                        <div class="flex-between">
+                          <span class="text-xs text-muted tabular">${new Date(r.timestamp).toLocaleDateString('ar-IQ')}</span>
+                          <div>
+                            <button type="button" class="icon-btn" data-copy-rec="${esc(r.id)}" aria-label="نسخ">${ICONS.copy}</button>
+                            <button type="button" class="icon-btn danger" data-del-rec="${esc(r.id)}" aria-label="حذف">${ICONS.trash}</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `
+          ) : `
+            <div class="card stack-4">
+              <div class="stack-2">
+                <h3 class="text-base fw-bold">فحص ربطة ومراقبة تكرار الأرقام التسلسلية</h3>
+                <p class="text-xs text-muted">أدخل الأرقام التسلسلية للورقات المتتالية داخل الربطة لمقارنتها فوراً مع الربطة وسجل الفحوصات.</p>
+              </div>
+              <form id="bundle-form" class="bundle-form">
+                <select id="bundle-denom" class="input" style="font-weight:700">
+                  ${IQD_DB.map((d) => `<option value="${d.value}" ${state.bundleDenom === d.value ? 'selected' : ''}>${esc(d.titleAr)}</option>`).join('')}
+                </select>
+                <input id="bundle-serial" type="text" class="input mono" dir="ltr" placeholder="أدخل الرقم التسلسلي (عربي أو إنجليزي)" />
+                <button type="submit" class="btn btn-dark btn-lg">${ICONS.plus} إضافة وفحص</button>
+              </form>
+              ${state.bundleAlert ? `
+                <div style="padding:12px 14px;border-radius:12px;font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center;${state.bundleAlert.isDuplicate ? 'background:var(--danger-dark);color:#fff' : 'background:var(--pass-soft);color:var(--pass);border:1px solid var(--pass-border)'}">
+                  ${state.bundleAlert.isDuplicate ? ICONS.shield : ICONS.checkCircle}
+                  <span>${state.bundleAlert.isDuplicate ? `احتمال تزوير جماعي: الرقم (${esc(state.bundleAlert.serial)}) مكرر في الربطة أو في سجل الفحوصات السابقة!` : `الرقم (${esc(state.bundleAlert.serial)}) سليم من التكرار حتى الآن.`}</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="flex-between text-sm">
+              <div class="text-muted">إجمالي الأرقام: <strong style="color:var(--ink)" class="tabular">${state.bundle.length}</strong> · المكررة: <strong class="tabular" style="color:${dupCount ? 'var(--danger)' : 'var(--pass)'}">${dupCount}</strong></div>
+              ${state.bundle.length ? `
+                <div class="flex-center">
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-copy-bundle">${ICONS.copy} نسخ التقرير</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" id="btn-clear-bundle">${ICONS.trash} تفريغ الربطة</button>
+                </div>
+              ` : ''}
+            </div>
+
+            ${state.bundle.length ? `
+              <div class="list-divided">
+                ${state.bundle.map((b, i) => `
+                  <div class="flex-between" style="padding:12px 16px;${b.isDuplicate ? 'background:var(--danger-soft)' : ''}">
+                    <div class="flex-center">
+                      <span class="text-xs text-muted tabular" style="width:24px">${state.bundle.length - i}</span>
+                      <div>
+                        <p class="mono text-sm fw-bold" dir="ltr" style="color:${b.isDuplicate ? 'var(--danger-dark)' : 'var(--ink)'}">${esc(b.serial)}</p>
+                        <p class="text-xs text-muted">${esc(DENOM_MAP[b.denomination] ? DENOM_MAP[b.denomination].titleAr : b.denomination)}${b.isDuplicate ? ' · <strong style="color:var(--danger)">رقم مكرر!</strong>' : ''}</p>
+                      </div>
+                    </div>
+                    <button type="button" class="icon-btn danger" data-del-bundle="${esc(b.id)}" aria-label="حذف">${ICONS.trash}</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="card text-sm text-muted" style="text-align:center;padding:30px">لم تُضف أي أرقام تسلسلية للربطة بعد.</div>`}
+          `}
+        </div>
+      `;
+    }
+
+    function renderGuideView() {
+      const f = state.guideFilter;
+      const list = IQD_DB.filter((d) => {
+        if (f === 'small') return d.sizeCategory === 'small';
+        if (f === 'large') return d.sizeCategory === 'large';
+        if (f === 'spark') return d.hasSparkAny;
+        if (f === 'window') return d.hasClearWindowAny;
+        return true;
+      });
+      const filters = [
+        ['all', 'الكل (7)'],
+        ['small', 'فئات صغيرة (250–1,000)'],
+        ['large', 'فئات كبيرة (5,000–50,000)'],
+        ['spark', 'بها حبر SPARK'],
+        ['window', 'بها نافذة شفافة']
+      ];
+
+      return `
+        <div class="stack-6">
+          <div class="stack-2">
+            <h2 class="text-2xl fw-extrabold">دليل الفئات — اعرف نقودك</h2>
+            <p class="text-sm text-muted">مرجع بصري تفاعلي بمقاييس نسبية حقيقية لكل فئة وإصدارات الدينار العراقي المتداولة قانونياً.</p>
+          </div>
+
+          <div class="grid-2">
+            ${CRITICAL_RULES.map((r) => `
+              <div class="${r.tone === 'danger' ? 'danger-card' : r.tone === 'warn' ? 'warn-card' : 'card'}" style="display:flex;gap:10px;align-items:flex-start">
+                <span style="color:${r.tone === 'danger' ? '#991B1B' : r.tone === 'warn' ? 'var(--warn-text)' : 'var(--ink)'};flex-shrink:0">${r.tone === 'danger' ? ICONS.shield : r.tone === 'warn' ? ICONS.warn : ICONS.info}</span>
+                <div class="stack-2">
+                  <h3 class="text-sm fw-bold" style="color:${r.tone === 'danger' ? 'var(--danger-dark)' : 'var(--ink)'}">${esc(r.title)}</h3>
+                  <p class="text-xs" style="color:#3F3F3B;line-height:1.6">${esc(r.body)}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="segmented">
+            ${filters.map(([k, lbl]) => `<button type="button" class="seg-btn ${f === k ? 'dark-active' : ''}" data-gfilter="${k}">${esc(lbl)}</button>`).join('')}
+          </div>
+
+          <div class="grid-2">
+            ${list.map((spec) => {
+              const eIdx = state.guideEditionIdx[spec.value] || 0;
+              const ed = spec.editions[eIdx] || spec.editions[0];
+              return `
+                <div class="stack-2">
+                  <article class="card stack-4">
+                    <div class="flex-between">
+                      <div>
+                        <h3 class="text-xl fw-extrabold">${esc(spec.titleAr)}</h3>
+                        <p class="text-xs text-muted tabular">${esc(spec.dimensionsLabel)} · نسبة ${spec.aspectRatio.toFixed(2)}:1</p>
+                      </div>
+                      ${spec.editions.length > 1 ? `
+                        <div class="segmented">
+                          ${spec.editions.map((e, i) => `<button type="button" class="seg-btn ${i === eIdx ? 'active' : ''}" data-ged-denom="${spec.value}" data-ged-idx="${i}" style="min-height:32px;font-size:11px">${esc(e.key === '2003_old' ? 'إصدار 2003' : e.label)}</button>`).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                    ${spec.specialSizeWarning ? `<div class="warn-card text-xs fw-bold" style="padding:10px 12px">${esc(spec.specialSizeWarning)}</div>` : ''}
+                    ${renderBanknoteSvg(spec, ed, false)}
+                    <dl class="dl-list">
+                      <div class="dl-row"><dt>الوجه الأمامي</dt><dd>${esc(ed.frontMotif)}</dd></div>
+                      <div class="dl-row"><dt>الوجه الخلفي</dt><dd>${esc(ed.backMotif)}</dd></div>
+                      <div class="dl-row"><dt>العلامة الملمسية</dt><dd>${esc(ed.tactileLabel)}</dd></div>
+                      <div class="dl-row"><dt>العلامة المائية</dt><dd>${esc(spec.watermark)}</dd></div>
+                      <div class="dl-row"><dt>خيط الأمان</dt><dd>${esc(ed.hasRollingStar && ed.rollingStarTransition ? 'RollingStar: ' + ed.rollingStarTransition : spec.securityThread)}</dd></div>
+                      ${ed.hasSpark ? `<div class="dl-row"><dt>الحبر المتغير SPARK</dt><dd style="color:var(--pass)">${esc(ed.sparkTransition)}</dd></div>` : ''}
+                      ${ed.hasClearWindow ? `<div class="dl-row"><dt>النافذة الشفافة</dt><dd>${esc(ed.clearWindowMotif)}</dd></div>` : ''}
+                      ${ed.hasSeeThrough ? `<div class="dl-row"><dt>العلامة المتطابقة</dt><dd>${esc(ed.seeThroughMotif)}</dd></div>` : ''}
+                      <div class="dl-row"><dt>التوقيع</dt><dd style="font-weight:500;color:var(--ink-muted)">${esc(ed.signatureNote)}</dd></div>
+                    </dl>
+                  </article>
+                  <button type="button" class="btn btn-outline btn-block btn-sm" data-scan-denom="${spec.value}">ابدأ فحص فئة ${esc(spec.titleAr)} بإطار مقاسها الحقيقي</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="stack-3">
+            <h3 class="text-lg fw-extrabold">مقارنة سريعة للأبعاد والعلامات الأمنية</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>الفئة</th><th>الأبعاد (ملم)</th><th>العلامة الملمسية (2013+)</th><th>حبر SPARK</th><th>النافذة الشفافة</th></tr>
+                </thead>
+                <tbody>
+                  ${IQD_DB.map((d) => {
+                    const e = d.editions[0];
+                    return `<tr class="${d.value === '50000' ? 'hl-50k' : ''}">
+                      <td class="fw-bold">${esc(d.titleAr)}</td>
+                      <td class="tabular">${esc(d.dimensionsLabel)}</td>
+                      <td>${e.hasTactile ? `${e.tactileCount} ${e.tactileShape === 'circle' ? 'دوائر' : 'أشرطة'} بارزة` : '—'}</td>
+                      <td>${e.hasSpark ? esc(e.sparkTransition) : 'لا يوجد'}</td>
+                      <td>${e.hasClearWindow ? esc(e.clearWindowMotif) : 'لا يوجد'}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      // Update nav active states
+      document.querySelectorAll('[data-nav]').forEach((el) => {
+        const target = el.getAttribute('data-nav');
+        if (el.classList.contains('nav-link') || el.classList.contains('mob-tab')) {
+          el.classList.toggle('active', target === state.activeTab);
+        }
+      });
+
+      const root = document.getElementById('app-root');
+      if (state.activeTab === 'scan') root.innerHTML = renderScanView();
+      else if (state.activeTab === 'history') root.innerHTML = renderHistoryView();
+      else root.innerHTML = renderGuideView();
+
+      // Re-attach active live camera stream after DOM update
+      if (state.activeTab === 'scan' && state.viewPhase === 'capture' && state.camera.active && state.camera.stream) {
+        const v = document.getElementById('live-video');
+        if (v && v.srcObject !== state.camera.stream) {
+          v.srcObject = state.camera.stream;
+          v.play().catch(() => {});
+        }
+      }
+
+      bindDynamicEvents();
+    }
+
+    /* =====================================================================
+       9. Event Binding
+       ===================================================================== */
+    function bindDynamicEvents() {
+      const bind = (id, ev, fn) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener(ev, fn);
+      };
+
+      document.querySelectorAll('#app-root [data-nav]').forEach((el) => {
+        el.addEventListener('click', () => {
+          stopCamera(false);
+          state.activeTab = el.getAttribute('data-nav');
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.querySelectorAll('[data-mode]').forEach((el) => {
+        el.addEventListener('click', () => {
+          state.scanMode = el.getAttribute('data-mode');
+          state.stepIndex = 0;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-denom]').forEach((el) => {
+        el.addEventListener('click', () => {
+          state.selectedDenom = el.getAttribute('data-denom');
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-step]').forEach((el) => {
+        el.addEventListener('click', () => {
+          stopCamera(false);
+          state.stepIndex = Number(el.getAttribute('data-step'));
+          render();
+        });
+      });
+
+      bind('btn-toggle-ai', 'click', () => { state.useAiAuto = !state.useAiAuto; render(); });
+      bind('btn-prev-step', 'click', () => { stopCamera(false); state.stepIndex = Math.max(0, state.stepIndex - 1); render(); });
+      bind('btn-finish-early', 'click', () => { stopCamera(false); runFinalize(); });
+      bind('btn-open-cam', 'click', startCamera);
+      bind('btn-close-cam', 'click', () => stopCamera(true));
+      bind('btn-upload', 'click', () => document.getElementById('fallback-file-input').click());
+      bind('btn-upload-alt', 'click', () => document.getElementById('fallback-file-input').click());
+      bind('btn-reset-tilt', 'click', () => { delete state.captures.tilt1; render(); });
+
+      bind('btn-torch', 'click', async () => {
+        const track = state.camera.stream && state.camera.stream.getVideoTracks()[0];
+        if (!track || !state.camera.torchSupported) {
+          state.camera.notice = 'الفلاش غير مدعوم على هذا الجهاز أو المتصفح.';
+          render();
+          return;
+        }
+        try {
+          const next = !state.camera.torchOn;
+          await track.applyConstraints({ advanced: [{ torch: next }] });
+          state.camera.torchOn = next;
+          state.camera.notice = '';
+        } catch {
+          state.camera.notice = 'تعذر تبديل الفلاش على هذا الجهاز.';
+        }
+        render();
+      });
+
+      bind('zoom-slider', 'input', async (e) => {
+        const val = Number(e.target.value);
+        state.camera.zoom = val;
+        const v = document.getElementById('live-video');
+        if (v && !state.camera.nativeZoom) v.style.transform = `scale(${val})`;
+        if (state.camera.nativeZoom && state.camera.stream) {
+          const track = state.camera.stream.getVideoTracks()[0];
+          if (track) track.applyConstraints({ advanced: [{ zoom: val }] }).catch(() => {});
+        }
+        const label = e.target.parentElement.querySelector('span');
+        if (label) label.textContent = `${val.toFixed(1)}x`;
+      });
+
+      bind('btn-shutter', 'click', async () => {
+        if (!state.camera.active) { await startCamera(); return; }
+        const step = getCurrentStep();
+        if (step.key === 'tilt' && !state.captures.tilt1) {
+          const shot1 = await captureFrame('tilt1');
+          if (!shot1) return;
+          state.captures.tilt1 = shot1;
+          state.camera.tiltCountdown = 3;
+          render();
+          state.camera.tiltTimer = setInterval(async () => {
+            state.camera.tiltCountdown -= 1;
+            if (state.camera.tiltCountdown <= 0) {
+              clearInterval(state.camera.tiltTimer);
+              state.camera.tiltTimer = null;
+              state.camera.tiltCountdown = null;
+              const shot2 = await captureFrame('tilt2');
+              stopCamera(false);
+              if (shot2) {
+                state.captures.tilt2 = shot2;
+                await runFinalize();
+              } else {
+                render();
+              }
+            } else {
+              render();
+            }
+          }, 900);
+          return;
+        }
+        const role = step.key === 'tilt' ? 'tilt2' : step.key;
+        const shot = await captureFrame(role);
+        if (!shot) return;
+        if (shot.quality.status === 'rejected') {
+          state.pendingCapture = shot;
+          render();
+        } else {
+          await handleSingleCaptured(shot);
+        }
+      });
+
+      bind('btn-retake-pending', 'click', () => { state.pendingCapture = null; startCamera(); });
+      bind('btn-accept-pending', 'click', () => { if (state.pendingCapture) handleSingleCaptured(state.pendingCapture); });
+
+      // Result view events
+      bind('serial-result-input', 'input', (e) => {
+        const pos = e.target.selectionStart;
+        state.serialNumber = e.target.value;
+        render();
+        const nextInp = document.getElementById('serial-result-input');
+        if (nextInp) {
+          nextInp.focus();
+          try { nextInp.setSelectionRange(pos, pos); } catch {}
+        }
+      });
+
+      document.querySelectorAll('[data-cl]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const key = el.getAttribute('data-cl');
+          const raw = el.getAttribute('data-val');
+          const val = raw === 'true' ? true : raw === 'false' ? false : null;
+          state.checklist[key] = state.checklist[key] === val ? null : val;
+          render();
+        });
+      });
+
+      bind('btn-run-ai', 'click', callServerAi);
+      bind('btn-new-scan', 'click', () => resetScan());
+
+      bind('btn-save-history', 'click', () => {
+        const a = computeAssessment();
+        if (!a || !state.captures.front || state.savedRecordId) return;
+        const id = 'scan_' + Date.now();
+        const rec = {
+          id,
+          timestamp: Date.now(),
+          mode: state.scanMode,
+          detectedDenomination: a.denomAssumed,
+          editionAssumed: a.editionAssumed,
+          serialNumber: state.serialNumber.trim(),
+          verdict: a.verdict,
+          verdictLabel: a.label,
+          scorePercent: a.score,
+          thumbnailUrl: state.captures.front.thumbnailUrl,
+          isDuplicateSerial: a.isDup
+        };
+        state.history = [rec, ...state.history].slice(0, 40);
+        saveStorage(HISTORY_KEY, state.history);
+        state.savedRecordId = id;
+        render();
+      });
+
+      const buildSummary = () => {
+        const a = computeAssessment();
+        if (!a) return '';
+        const dName = a.denomAssumed !== 'unknown' ? DENOM_MAP[a.denomAssumed].titleAr : 'غير محددة';
+        return [
+          `ملخص فحص الدينار العراقي — ${a.label}`,
+          `درجة التطابق والموثوقية البصرية: ${a.score}%`,
+          `الفئة: ${dName} · الإصدار: ${editionDisplayName(a.editionAssumed)}`,
+          state.serialNumber.trim() ? `الرقم التسلسلي: ${state.serialNumber.trim()}${a.isDup ? ' (مكرر!)' : ''}` : null,
+          a.failed.length ? `مؤشرات الخلل: ${a.failed.join(' | ')}` : null,
+          'ملاحظة: كاميرا الهاتف تفحص العلامات البصرية فقط ولا تُغني عن الفحص اللمسي أو UV/MG/IR.'
+        ].filter(Boolean).join('\n');
+      };
+
+      bind('btn-copy-summary', 'click', async () => {
+        try { await navigator.clipboard.writeText(buildSummary()); showFeedback('تم نسخ ملخص النتيجة إلى الحافظة.'); }
+        catch { showFeedback('تعذر النسخ التلقائي — حدد النص يدوياً.'); }
+      });
+
+      bind('btn-share-summary', 'click', async () => {
+        const text = buildSummary();
+        if (navigator.share) {
+          try { await navigator.share({ title: 'ملخص فحص الدينار العراقي', text }); return; } catch {}
+        }
+        try { await navigator.clipboard.writeText(text); showFeedback('تم نسخ الملخص للمشاركة.'); }
+        catch { showFeedback('تعذر النسخ التلقائي.'); }
+      });
+
+      // History & Bundle events
+      document.querySelectorAll('[data-htab]').forEach((el) => {
+        el.addEventListener('click', () => { state.historySubTab = el.getAttribute('data-htab'); render(); });
+      });
+
+      bind('btn-clear-history', 'click', () => {
+        state.history = [];
+        saveStorage(HISTORY_KEY, []);
+        render();
+      });
+
+      document.querySelectorAll('[data-del-rec]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = el.getAttribute('data-del-rec');
+          state.history = state.history.filter((r) => r.id !== id);
+          saveStorage(HISTORY_KEY, state.history);
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-copy-rec]').forEach((el) => {
+        el.addEventListener('click', async () => {
+          const r = state.history.find((x) => x.id === el.getAttribute('data-copy-rec'));
+          if (!r) return;
+          const dName = r.detectedDenomination !== 'unknown' && DENOM_MAP[r.detectedDenomination] ? DENOM_MAP[r.detectedDenomination].titleAr : 'غير محددة';
+          try {
+            await navigator.clipboard.writeText(`نتيجة فحص: ${r.verdictLabel} (${r.scorePercent}%)\nالفئة: ${dName} · ${editionDisplayName(r.editionAssumed)}${r.serialNumber ? '\nالرقم التسلسلي: ' + r.serialNumber : ''}`);
+            showFeedback('تم نسخ ملخص الفحص.');
+          } catch { showFeedback('تعذر النسخ التلقائي.'); }
+        });
+      });
+
+      bind('bundle-denom', 'change', (e) => { state.bundleDenom = e.target.value; });
+
+      bind('bundle-form', 'submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('bundle-serial');
+        const raw = inp ? inp.value.trim() : '';
+        const norm = normalizeSerial(raw);
+        if (norm.length < 3) return;
+        const dupInBundle = state.bundle.some((b) => b.normalized === norm);
+        const dupInHist = state.history.some((h) => normalizeSerial(h.serialNumber) === norm);
+        const isDuplicate = dupInBundle || dupInHist;
+        const entry = { id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), serial: raw, normalized: norm, denomination: state.bundleDenom, isDuplicate };
+        state.bundle = [
+          entry,
+          ...state.bundle.map((b) => b.normalized === norm ? Object.assign({}, b, { isDuplicate: true }) : b)
+        ].slice(0, 200);
+        saveStorage(BUNDLE_KEY, state.bundle);
+        state.bundleAlert = entry;
+        render();
+        const nextInp = document.getElementById('bundle-serial');
+        if (nextInp) nextInp.focus();
+      });
+
+      document.querySelectorAll('[data-del-bundle]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const id = el.getAttribute('data-del-bundle');
+          const rem = state.bundle.filter((b) => b.id !== id);
+          const counts = {};
+          rem.forEach((b) => { counts[b.normalized] = (counts[b.normalized] || 0) + 1; });
+          const hSet = new Set(state.history.map((h) => normalizeSerial(h.serialNumber)).filter(Boolean));
+          state.bundle = rem.map((b) => Object.assign({}, b, { isDuplicate: counts[b.normalized] > 1 || hSet.has(b.normalized) }));
+          saveStorage(BUNDLE_KEY, state.bundle);
+          render();
+        });
+      });
+
+      bind('btn-clear-bundle', 'click', () => {
+        state.bundle = [];
+        state.bundleAlert = null;
+        saveStorage(BUNDLE_KEY, []);
+        render();
+      });
+
+      bind('btn-copy-bundle', 'click', async () => {
+        const text = state.bundle.map((b, i) => `${i + 1}. ${b.serial} [${b.denomination}]${b.isDuplicate ? ' — مكرر!' : ''}`).join('\n');
+        try { await navigator.clipboard.writeText(text); showFeedback('تم نسخ تقرير الربطة.'); }
+        catch { showFeedback('تعذر النسخ التلقائي.'); }
+      });
+
+      // Guide events
+      document.querySelectorAll('[data-gfilter]').forEach((el) => {
+        el.addEventListener('click', () => { state.guideFilter = el.getAttribute('data-gfilter'); render(); });
+      });
+
+      document.querySelectorAll('[data-ged-denom]').forEach((el) => {
+        el.addEventListener('click', () => {
+          state.guideEditionIdx[el.getAttribute('data-ged-denom')] = Number(el.getAttribute('data-ged-idx'));
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-scan-denom]').forEach((el) => {
+        el.addEventListener('click', () => {
+          state.activeTab = 'scan';
+          resetScan(el.getAttribute('data-scan-denom'));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    /* =====================================================================
+       10. Boot & Global Listeners
+       ===================================================================== */
+    state.history = loadStorage(HISTORY_KEY);
+    state.bundle = loadStorage(BUNDLE_KEY);
+
+    document.querySelectorAll('header [data-nav], .mobile-bottom-nav [data-nav]').forEach((el) => {
+      el.addEventListener('click', () => {
+        stopCamera(false);
+        state.activeTab = el.getAttribute('data-nav');
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('btn-new-top').addEventListener('click', () => {
+      state.activeTab = 'scan';
+      resetScan();
+    });
+
+    document.getElementById('fallback-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result));
+          r.onerror = () => reject(new Error('تعذر قراءة الصورة.'));
+          r.readAsDataURL(file);
+        });
+        const img = await loadImg(dataUrl);
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+        c.getContext('2d').drawImage(img, 0, 0);
+        const step = getCurrentStep();
+        const role = step.key === 'tilt' ? (state.captures.tilt1 ? 'tilt2' : 'tilt1') : step.key;
+        const quality = analyzeCanvasQuality(c, role);
+        const thumbnailUrl = await createThumbnail(dataUrl);
+        const shot = { role, dataUrl, thumbnailUrl, mimeType: file.type || 'image/jpeg', quality };
+        stopCamera(false);
+        if (quality.status === 'rejected') {
+          state.pendingCapture = shot;
+          render();
+        } else if (step.key === 'tilt' && !state.captures.tilt1) {
+          state.captures.tilt1 = shot;
+          state.camera.notice = 'تم حفظ اللقطة الأولى — أمِل الورقة الآن ثم اختر أو التقط اللقطة الثانية.';
+          render();
+        } else {
+          await handleSingleCaptured(shot);
+        }
+      } catch (err) {
+        state.camera.notice = err && err.message ? err.message : 'تعذر معالجة الصورة المختارة.';
+        render();
+      }
+    });
+
+    // Optional server-side Visual AI probe (silently skipped on GitHub Pages static hosting)
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      fetch('/api/health', { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data && data.aiAvailable) {
+            state.aiAvailable = true;
+            render();
+          }
+        })
+        .catch(() => {});
+    }
+
+    render();
+  })();
+  </script>
+</body>
+</html>
