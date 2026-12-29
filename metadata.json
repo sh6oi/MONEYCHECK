@@ -1,0 +1,6 @@
+{
+  "name": "كاشف الدينار العراقي — فحص بصري للعملة",
+  "description": "تطبيق عربي متكامل لفحص الأوراق النقدية العراقية عبر الكاميرا واكتشاف مؤشرات التزوير المحتملة بتقييم مخاطر شفاف ودليل مرجعي لكل الفئات.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
